@@ -164,6 +164,14 @@ select{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(
 .fb-sent{padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:1.05rem;line-height:1.75}
 .fb-sent .si-sub{display:block;margin-top:4px;font-family:var(--f-si);font-size:.9375rem;line-height:1.7;color:var(--muted)}
 .wl .speak-btn{margin-left:auto}
+.quick-rev{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 16px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);text-align:left;cursor:pointer;transition:transform .12s,filter .12s}
+.quick-rev:hover{filter:brightness(.97)}
+.quick-rev:active{transform:scale(.99)}
+.quick-rev .qr-main{display:grid;gap:2px;min-width:0}
+.quick-rev .qr-title{font-size:1rem;font-weight:700;color:var(--accent)}
+.quick-rev .qr-sub{font-size:.8125rem;color:var(--muted);line-height:1.5}
+.quick-rev .qr-sub .si{font-family:var(--f-si)}
+.quick-rev .qr-go{flex:none;padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.8125rem;font-weight:700}
 .score{font-family:var(--f-kanji);font-weight:600;font-size:3.25rem;line-height:1.2;text-align:center}
 .score small{font-size:1.25rem;color:var(--muted)}
 .wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -442,8 +450,54 @@ function filterBar(showOrder){
 }
 
 /* ---------- study ---------- */
+function dailyReviewStats(){
+  var missN = 0, againN = 0, unlN = 0;
+  items.forEach(function(it){
+    if(P.miss[it.id]) missN++;
+    else if(stat(it.id) === 'a') againN++;
+    else if(!stat(it.id)) unlN++;
+  });
+  return {miss:missN, again:againN, unl:unlN, weak:missN + againN + unlN};
+}
+function dailyReviewBtn(){
+  var st = dailyReviewStats();
+  var sub = st.miss > 0
+    ? '間違えた ' + st.miss + '語・まだ ' + st.again + '語を優先出題'
+    : st.again > 0
+      ? '「まだ」の ' + st.again + '語を優先して出題'
+      : st.unl > 0
+        ? '未学習 ' + st.unl + '語からランダム10問'
+        : '全' + items.length + '語からランダム復習10問';
+  return '<button type="button" class="quick-rev" data-act="daily-review">' +
+    '<span class="qr-main"><span class="qr-title">⚡ 今日の復習10問（苦手集中）</span>' +
+    '<span class="qr-sub">' + sub + ' <span class="si" lang="si">/ අද පුනරීක්ෂණය (10)</span></span></span>' +
+    '<span class="qr-go">スタート</span></button>';
+}
+function buildDailyReview(){
+  var miss = [], again = [], unl = [], known = [];
+  items.forEach(function(it){
+    if(P.miss[it.id]) miss.push(it);
+    else if(stat(it.id) === 'a') again.push(it);
+    else if(!stat(it.id)) unl.push(it);
+    else known.push(it);
+  });
+  var ordered = shuffle(miss).concat(shuffle(again), shuffle(unl), shuffle(known));
+  var modes = ['reading', 'hyoki', 'cloze', 'meaning'];
+  var qs = [];
+  for(var i = 0; i < ordered.length && qs.length < QN; i++){
+    var it = ordered[i];
+    var m = modes[qs.length % modes.length];
+    if(m === 'cloze' && (!it.ex || it.ex.indexOf(it.word) < 0)) m = 'reading';
+    if((m === 'reading' || m === 'hyoki') && !it.wrs.length) m = 'meaning';
+    var q = makeQ(it, m);
+    if(q){ q.mode = m; qs.push(q); }
+  }
+  if(!qs.length){ toast('出題できる問題がありません。'); return; }
+  S.view = 'quiz';
+  S.quiz = {mode:'review', qs:qs, i:0, pick:null, showHint:false, score:0, wrong:[], done:false};
+}
 function viewStudy(){
-  var h = filterBar(true);
+  var h = dailyReviewBtn() + filterBar(true);
   if(!S.deck.length){
     return h + '<section class="card empty"><p>この条件に合う漢字はありません。</p><button type="button" class="btn" data-act="clear-filter">条件をもどす</button></section>';
   }
@@ -572,7 +626,7 @@ function quizStart(){
     : mode === 'hyoki' ? 'JLPT N3問題2形式：下線のひらがなを漢字で書いたものを4つから選びます。'
     : mode === 'cloze' ? 'JLPT N3問題3形式：例文の（　）に入る正しい言葉を4つから選びます。'
     : '言葉の意味を、シンハラ語の5つの中から選びます。';
-  var h = filterBar(false) + '<section class="card"><h2 class="h2">' + (isN3 ? 'N3本番形式 4択クイズ' : '5択クイズ') + '</h2>' +
+  var h = dailyReviewBtn() + filterBar(false) + '<section class="card"><h2 class="h2">' + (isN3 ? 'N3本番形式 4択クイズ' : '5択クイズ') + '</h2>' +
     '<div class="seg" role="group" aria-label="問題のしゅるい">' +
     '<button type="button" class="chip" data-act="qmode" data-v="reading" aria-pressed="' + (mode === 'reading') + '">読み方</button>' +
     '<button type="button" class="chip" data-act="qmode" data-v="hyoki" aria-pressed="' + (mode === 'hyoki') + '">表記（漢字）</button>' +
@@ -585,34 +639,36 @@ function quizStart(){
 }
 function quizQuestion(){
   var q = S.quiz, cur = q.qs[q.i], it = byId[cur.id], answered = q.pick !== null;
+  var m = cur.mode || q.mode;
   var ok = answered && cur.choices[q.pick].c;
   var correctText = '';
   cur.choices.forEach(function(c){ if(c.c) correctText = c.t; });
-  var prompt = q.mode === 'reading' ? 'この言葉の読み方は？'
-    : q.mode === 'hyoki' ? '下線の言葉を漢字で書くとどれですか？（N3 表記）'
-    : q.mode === 'cloze' ? '（　）に入る一番よい言葉はどれですか？（N3 文脈）'
-    : 'この言葉の意味は？（シンハラ語）';
+  var tag = q.mode === 'review' ? '⚡ 今日の復習・' : '';
+  var prompt = tag + (m === 'reading' ? 'この言葉の読み方は？'
+    : m === 'hyoki' ? '下線の言葉を漢字で書くとどれですか？（N3 表記）'
+    : m === 'cloze' ? '（　）に入る一番よい言葉はどれですか？（N3 文脈）'
+    : 'この言葉の意味は？（シンハラ語）');
   var h = '<div class="qhead"><span>' + (q.i + 1) + ' / ' + q.qs.length + '</span>' +
     '<div class="thin" role="presentation"><i style="width:' + Math.round(q.i / q.qs.length * 100) + '%;background:var(--accent)"></i></div>' +
     '<span>正解 ' + q.score + '</span></div>' +
     '<section class="card"><p class="prompt">' + prompt + '</p>';
-  if(q.mode === 'hyoki' || q.mode === 'cloze'){
-    h += '<div class="qsent" lang="ja">' + renderExWith(it, q.mode) + '</div>';
+  if(m === 'hyoki' || m === 'cloze'){
+    h += '<div class="qsent" lang="ja">' + renderExWith(it, m) + '</div>';
     if(!answered){
       h += '<div class="qtools">';
-      if(q.mode === 'hyoki') h += '<button type="button" class="speak-btn sm" data-act="speak" data-text="' + esc(it.word) + '">🔊 発音を聞く</button>';
-      if((q.mode === 'hyoki' && it.si) || (q.mode === 'cloze' && it.ex_si)){
+      if(m === 'hyoki') h += '<button type="button" class="speak-btn sm" data-act="speak" data-text="' + esc(it.word) + '">🔊 発音を聞く</button>';
+      if((m === 'hyoki' && it.si) || (m === 'cloze' && it.ex_si)){
         h += '<button type="button" class="speak-btn sm" data-act="qhint">' + (q.showHint ? 'ヒントを隠す' : '💡 シンハラ語ヒント') + '</button>';
       }
       h += '</div>';
       if(q.showHint){
-        var hintTxt = q.mode === 'hyoki' ? it.si : it.ex_si;
+        var hintTxt = m === 'hyoki' ? it.si : it.ex_si;
         h += '<div class="qhint-box" lang="si">' + esc(hintTxt) + '</div>';
       }
     }
   }else{
-    h += '<div class="qword" lang="ja">' + (q.mode === 'reading' ? esc(it.word) : wordRuby(it)) + '</div>';
-    if(q.mode === 'meaning' && !answered){
+    h += '<div class="qword" lang="ja">' + (m === 'reading' ? esc(it.word) : wordRuby(it)) + '</div>';
+    if(m === 'meaning' && !answered){
       h += '<div class="qtools"><button type="button" class="speak-btn sm" data-act="speak" data-text="' + esc(it.word) + '">🔊 発音を聞く</button></div>';
     }
   }
@@ -624,13 +680,13 @@ function quizQuestion(){
       else if(i === q.pick){ cls += ' is-wrong'; mk = '<span class="mark">✕ あなたの答え</span>'; }
     }
     h += '<li><button type="button" class="' + cls + '" data-act="qchoice" data-i="' + i + '"' + (answered ? ' disabled' : '') + '>' +
-      '<span class="n">' + (i + 1) + '</span><span class="t' + (q.mode === 'meaning' ? ' si" lang="si"' : '" lang="ja"') + '>' + esc(c.t) + '</span>' + mk + '</button></li>';
+      '<span class="n">' + (i + 1) + '</span><span class="t' + (m === 'meaning' ? ' si" lang="si"' : '" lang="ja"') + '>' + esc(c.t) + '</span>' + mk + '</button></li>';
   });
   h += '</ul></section>';
   if(answered){
     h += '<section class="card fb ' + (ok ? 'ok' : 'bad') + '"><h3>' + (ok ? '正解です' : 'ちがいます') + '</h3>' +
       (ok ? '' : '<p>正しい答え：<b>' + esc(correctText) + '</b></p>') +
-      ((q.mode === 'hyoki' || q.mode === 'cloze') && it.ex ? '<div class="fb-sent"><span lang="ja">' + renderExWith(it, 'ans') + '</span>' + (it.ex_si ? '<span class="si-sub" lang="si">' + esc(it.ex_si) + '</span>' : '') + '</div>' : '') +
+      ((m === 'hyoki' || m === 'cloze') && it.ex ? '<div class="fb-sent"><span lang="ja">' + renderExWith(it, 'ans') + '</span>' + (it.ex_si ? '<span class="si-sub" lang="si">' + esc(it.ex_si) + '</span>' : '') + '</div>' : '') +
       speakBtns(it) +
       '<dl class="facts">' + factRows(it, true) + '</dl></section>' +
       '<div class="actions one"><button type="button" class="btn primary" id="qnext" data-act="qnext">' + (q.i + 1 >= q.qs.length ? '結果を見る' : '次へ') + '</button></div>';
@@ -832,7 +888,8 @@ document.addEventListener('click', function(e){
     case 'restart': rebuildDeck(); S.idx = 0; render('#flip'); window.scrollTo(0, 0); break;
     case 'review': P.set.scope = 'todo'; afterFilter(); window.scrollTo(0, 0); break;
     case 'qmode': P.set.qmode = v; save(); S.quiz = null; render(); break;
-    case 'qstart': buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'daily-review': stopSpeak(); buildDailyReview(); render(); window.scrollTo(0, 0); break;
+    case 'qstart': stopSpeak(); if(S.quiz && S.quiz.mode === 'review'){ buildDailyReview(); } else { buildQuiz(); } render(); window.scrollTo(0, 0); break;
     case 'qchoice': answer(parseInt(b.dataset.i, 10)); break;
     case 'qnext':
       stopSpeak();
