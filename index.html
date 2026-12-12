@@ -1,0 +1,741 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>介護N3漢字帳</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Sinhala:wght@400;600&display=swap">
+<style>
+/* 構成: 1カラムのアプリ。上にタイトルと進捗、中央に画面、下に固定タブ。主役は漢字ドリルの田字格を使った漢字カード。 */
+:root{
+  --bg:#EEF1F0; --surface:#FFFFFF; --surface-2:#F5F7F6; --ink:#18212B; --muted:#56626D; --line:#D3DAD7;
+  --accent:#2A4A8D; --accent-ink:#FFFFFF; --accent-soft:#E3EAF8;
+  --ok:#1D7451; --ok-soft:#DDF1E7; --warn:#A85A07; --warn-soft:#FBEBD3; --bad:#B02F2A; --bad-soft:#FADBD8;
+  --guide:#E2B1AA; --guide-strong:#C98B82;
+  --shadow:0 6px 20px rgba(24,33,43,.10);
+  --f-kanji:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-si:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",sans-serif;
+  --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+    --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+    --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+    --guide:#6B4742; --guide-strong:#8E5F58; --shadow:0 6px 20px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+  --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+  --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+  --guide:#6B4742; --guide-strong:#8E5F58; --shadow:0 6px 20px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:14px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+.app{max-width:560px;margin-inline:auto;display:grid;gap:14px;min-width:0}
+h1,h2,h3,p{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[lang="ja"]{font-family:var(--f-body)}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between}
+.top h1{font-family:var(--f-kanji);font-weight:600;font-size:1.65rem;line-height:1.2;letter-spacing:.02em}
+.top .sub{color:var(--muted);font-size:.875rem}
+.mini{text-align:right;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini b{font-size:1.25rem;color:var(--ink)}
+.thin{height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.thin i{display:block;height:100%;background:var(--ok);transition:width .3s}
+
+/* generic */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px;min-width:0}
+.h2{font-size:1.125rem;font-weight:700;line-height:1.4}
+.lead{color:var(--muted);font-size:.9375rem}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:500}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.badge.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.badge.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.empty,.done{text-align:center;justify-items:center;padding-block:28px}
+
+/* filters */
+.filters{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.selrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.selrow label{font-size:.875rem;color:var(--muted)}
+.sel{display:flex;align-items:center;gap:8px}
+select{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface)}
+.matchn{margin-left:auto;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* tiji (kanji drill grid) */
+.tiji{--s:120px;position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);flex:none;
+  border:2px solid var(--guide-strong);background:var(--surface);max-width:100%}
+.tiji::before,.tiji::after{content:"";position:absolute;pointer-events:none}
+.tiji::before{left:50%;top:0;bottom:0;border-left:1.5px dashed var(--guide)}
+.tiji::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--guide)}
+.tiji .kz{position:relative;z-index:1;font-family:var(--f-kanji);font-weight:600;font-size:calc(var(--s)*.72);line-height:1;color:var(--ink)}
+.tiji.lg{--s:min(64vw,236px)}
+.tiji.sm{--s:104px}
+.tiji.xs{--s:60px}
+
+/* study card */
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.face{display:grid;justify-items:center;gap:12px;width:100%;padding:6px 0;background:none;border:0;cursor:pointer;color:inherit;text-align:center;border-radius:12px}
+.face .tap{font-size:.9375rem;color:var(--muted)}
+.face.is-open{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:16px;text-align:left}
+.info{display:grid;gap:8px;min-width:0}
+.word{font-family:var(--f-kanji);font-weight:600;font-size:1.75rem;line-height:1.9;overflow-wrap:anywhere}
+.word rt{font-family:var(--f-body);font-weight:500;font-size:.8125rem;color:var(--muted)}
+.rds{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rd{display:inline-flex;gap:6px;align-items:baseline;font-size:1.0625rem}
+.rd b{font-size:.75rem;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px;line-height:1.5}
+.facts{margin:0;display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.facts>div{display:grid;gap:2px;min-width:0}
+.facts dt{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts .si{font-family:var(--f-si);font-size:1.25rem;line-height:1.8}
+.facts .core{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.kz2{font-family:var(--f-kanji);font-weight:600;font-size:2.5rem;line-height:1}
+.pager{display:flex;justify-content:space-between;gap:10px}
+.actions{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.actions.one{grid-template-columns:1fr}
+.actions .btn{min-height:56px;font-size:1.125rem}
+.btn.again{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.btn.known{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+
+/* quiz */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.qhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.prompt{font-size:.9375rem;color:var(--muted)}
+.qword{font-family:var(--f-kanji);font-weight:600;font-size:2.5rem;line-height:1.9;text-align:center;padding:10px 8px;background:var(--surface-2);border-radius:12px;overflow-wrap:anywhere}
+.qword rt{font-family:var(--f-body);font-weight:500;font-size:.875rem;color:var(--muted)}
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;cursor:pointer;font-size:1.25rem}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font-size:.875rem;font-weight:700;color:var(--muted)}
+.choice .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.choice .t.si{font-family:var(--f-si);font-size:1.125rem;line-height:1.7}
+.choice .mark{flex:none;font-size:.8125rem;font-weight:700}
+.choice:disabled{color:var(--ink);cursor:default}
+.choice.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+.choice.is-correct .mark{color:var(--ok)}
+.choice.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.is-wrong .mark{color:var(--bad)}
+.fb h3{font-size:1.125rem}
+.fb.ok{border-color:var(--ok)}
+.fb.ok h3{color:var(--ok)}
+.fb.bad{border-color:var(--bad)}
+.fb.bad h3{color:var(--bad)}
+.score{font-family:var(--f-kanji);font-weight:600;font-size:3.25rem;line-height:1.2;text-align:center}
+.score small{font-size:1.25rem;color:var(--muted)}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wl li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 12px;background:var(--surface-2);border-radius:10px}
+.wl .w{font-family:var(--f-kanji);font-weight:600;font-size:1.25rem}
+.wl .si{font-family:var(--f-si);color:var(--muted)}
+
+/* add */
+label.fl{font-weight:700;font-size:.9375rem}
+textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);resize:vertical;white-space:pre;overflow:auto;font-size:.9375rem;line-height:1.6}
+.tpl{overflow-x:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.tpl pre{margin:0;padding:12px;font-family:var(--f-body);font-size:.8125rem;line-height:1.7;white-space:pre}
+.msg{padding:12px 14px;border-radius:12px;font-size:.9375rem;border:1.5px solid var(--line)}
+.msg.ok{border-color:var(--ok);background:var(--ok-soft)}
+.msg.warn{border-color:var(--warn);background:var(--warn-soft)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.added{display:flex;flex-wrap:wrap;gap:8px}
+.added span{padding:4px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--f-kanji);font-weight:600}
+
+/* progress */
+.big{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.big b{font-family:var(--f-kanji);font-size:3rem;line-height:1.1}
+.big span{color:var(--muted)}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .3s}
+.bar .k{background:var(--ok)}
+.bar .a{background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;color:var(--muted)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--line)}
+.dot.k{background:var(--ok)}
+.dot.a{background:var(--warn)}
+.prow{display:grid;gap:4px}
+.prow .l{display:flex;justify-content:space-between;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.prow .bar{height:10px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.cell{position:relative;aspect-ratio:1;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;
+  font-family:var(--f-kanji);font-weight:600;font-size:1.25rem;line-height:1;padding:0;display:grid;place-items:center}
+.cell.k{background:var(--ok-soft);border-color:var(--ok)}
+.cell.a{background:var(--warn-soft);border-color:var(--warn)}
+.cell.k::after,.cell.a::after{position:absolute;top:1px;right:3px;font-family:var(--f-body);font-size:.625rem;font-weight:700}
+.cell.k::after{content:"\2713";color:var(--ok)}
+.cell.a::after{content:"\2026";color:var(--warn)}
+.note{font-size:.8125rem;color:var(--muted)}
+
+/* nav + toast */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-bottom:env(safe-area-inset-bottom, 0px)}
+.nav-in{max-width:560px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{position:relative;height:var(--nav-h);background:none;border:0;cursor:pointer;font-size:1rem;font-weight:500;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--accent);font-weight:700}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 84px);z-index:30;max-width:calc(100% - 32px);
+  padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:.9375rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+@media (max-width:380px){.face.is-open{grid-template-columns:1fr;justify-items:center;text-align:center}.tiji.sm{--s:96px}.word{font-size:1.5rem}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>介護N3漢字帳</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="mini">覚えた <b id="hk">0</b> / <span id="ht">0</span></div>
+  </header>
+  <div class="thin" role="presentation"><i id="hbar" style="width:0%"></i></div>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<nav class="nav" aria-label="メニュー">
+  <div class="nav-in">
+    <button type="button" data-act="tab" data-v="study">学習</button>
+    <button type="button" data-act="tab" data-v="quiz">クイズ</button>
+    <button type="button" data-act="tab" data-v="add">追加</button>
+    <button type="button" data-act="tab" data-v="progress">進捗</button>
+  </div>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="seed">[{"id":"1","no":1,"k":"患","word":"患部","wr":"かんぶ","r":"カン","pos":"名詞","hint":"心（心臓）＋串（突き刺さる）","mean":"心身に病気や痛みが突き刺さる様子。介護では「患部」「患者」。","si":"රෝගියා / රෝගී ස්ථානය"},{"id":"2","no":2,"k":"疲","word":"疲労","wr":"ひろう","r":"ヒ / つか・れる","pos":"名詞/動詞","hint":"疒（やまいだれ）＋皮（皮膚）","mean":"皮膚がたるむほど体が疲れ果てる。介護では「疲労回復」「疲れ」。","si":"වෙහෙස / තෙහෙට්ටුව"},{"id":"3","no":3,"k":"眠","word":"睡眠","wr":"すいみん","r":"ミン / ねむ・る","pos":"名詞/動詞","hint":"目（め）＋民（閉じる）","mean":"目を閉じて深い眠りに入る。介護では「睡眠導入剤」「安眠」。","si":"නින්ද / නිදාගන්නවා"},{"id":"4","no":4,"k":"睡","word":"熟睡","wr":"じゅくすい","r":"スイ","pos":"名詞","hint":"目（め）＋垂（垂れ下がる）","mean":"まぶたが自然に垂れ下がって眠る。介護では「熟睡」「睡眠状態」。","si":"තද නින්ද"},{"id":"5","no":5,"k":"骨","word":"骨折","wr":"こっせつ","r":"コツ / ほね","pos":"名詞","hint":"冎（関節の骨）＋月（肉体）","mean":"肉体を支える芯の骨格。高齢者の転倒による「骨折」予防が最重要。","si":"ඇටකටු / අස්ථි බිඳීම"},{"id":"6","no":6,"k":"胃","word":"胃腸","wr":"いちょう","r":"イ","pos":"名詞","hint":"田（食物を受け止める袋）＋月（肉体）","mean":"口から入った食物を消化する臓器。介護では「胃ろう」「胃薬」。","si":"ආමාශය"},{"id":"7","no":7,"k":"息","word":"呼吸","wr":"こきゅう","r":"ソク / いき","pos":"名詞","hint":"自（鼻）＋心（胸・心臓）","mean":"鼻から心臓・肺へ空気を通す。介護では「呼吸困難」「息切れ」。","si":"හුස්ම / පණ"},{"id":"8","no":8,"k":"涙","word":"涙","wr":"なみだ","r":"ルイ / なみだ","pos":"名詞","hint":"氵（さんずい：水）＋戻（あふれ出る）","mean":"目から外へあふれ出る水分。点眼介助や「涙目」の観察。","si":"කඳුළු"},{"id":"9","no":9,"k":"汗","word":"発汗","wr":"はっかん","r":"カン / あせ","pos":"名詞","hint":"氵（水）＋干（乾く）","mean":"体表に出て乾く水分。介護では「多量の発汗」「脱水症予防」。","si":"දහඩිය"},{"id":"10","no":10,"k":"脈","word":"脈拍","wr":"みゃくはく","r":"ミャク","pos":"名詞","hint":"月（肉体）＋永（長く流れる水）","mean":"血液が体内を絶え間なく巡る筋道。バイタル測定の「脈拍」。","si":"නාඩි වැටීම"},{"id":"11","no":11,"k":"臓","word":"内臓","wr":"ないぞう","r":"ゾウ","pos":"名詞","hint":"月（肉体）＋蔵（大切にしまう）","mean":"体の中に大切に収められた器官。介護では「心臓」「内臓疾患」。","si":"අභ්‍යන්තර ඉන්ද්‍රිය"},{"id":"12","no":12,"k":"救","word":"救急","wr":"きゅうきゅう","r":"キュウ / すく・う","pos":"名詞/動詞","hint":"求（求める）＋攵（助けの手を差し伸べる）","mean":"助けを求める人を救い出す。緊急時の「救急搬送」「救命処置」。","si":"බේරාගැනීම / හදිසි"},{"id":"13","no":13,"k":"針","word":"注射針","wr":"ちゅうしゃばり","r":"シン / はり","pos":"名詞","hint":"金（金属）＋十（細長い棒）","mean":"細く尖った金属器具。インスリン投与時の「注射針」「置き針」。","si":"කටුව / ඉඳිකටුව"},{"id":"14","no":14,"k":"障","word":"障害","wr":"しょうがい","r":"ショウ / さわ・る","pos":"名詞/動詞","hint":"阝（土手・壁）＋章（はっきり区切る）","mean":"行く手を遮る高い壁。介護実務の「身体障害」「認知障害」。","si":"බාධාව / ආබාධය"},{"id":"15","no":15,"k":"害","word":"損害","wr":"そんがい","r":"ガイ","pos":"名詞","hint":"宀（家）＋丰（乱れる）＋口（災い）","mean":"生活や体を壊す災い。事故の「障害」「弊害」「被害防止」。","si":"හානිය / පාඩුව"},{"id":"16","no":16,"k":"症","word":"症状","wr":"しょうじょう","r":"ショウ","pos":"名詞","hint":"疒（病気）＋正（そのまま現れる）","mean":"体や心に現れる病気のしるし。「認知症」「炎症」「後遺症」。","si":"රෝග ලක්ෂණය"},{"id":"17","no":17,"k":"状","word":"状態","wr":"じょうたい","r":"ジョウ","pos":"名詞","hint":"爿（ベッド）＋犬（姿形）","mean":"利用者のありさま・様子。「全身状態」「健康状態の観察」。","si":"තත්ත්වය / ස්වභාවය"},{"id":"18","no":18,"k":"側","word":"側臥位","wr":"そくがい","r":"ソク / がわ","pos":"名詞","hint":"亻（人）＋則（物差し・横の脇）","mean":"人の体のすぐ脇・横側。体位変換の「側臥位（横向き寝）」。","si":"පැත්ත / ඇලවීම"},{"id":"19","no":19,"k":"傾","word":"前傾","wr":"ぜんけい","r":"ケイ / かたむ・く","pos":"名詞/動詞","hint":"亻（人）＋頃（頭を傾ける）","mean":"人が頭を斜めにかしげて倒れそうになる。立ち上がり介助時の「前傾姿勢」。","si":"ඇලවීම / බෑවුම"},{"id":"20","no":20,"k":"倒","word":"転倒","wr":"てんとう","r":"トウ / たお・れる","pos":"名詞/動詞","hint":"亻（人）＋到（行き着く＝地面に落ちる）","mean":"立っていた人が地面に倒れる。施設事故防止の最優先「転倒注意」。","si":"වැටීම / ඇදවැටීම"},{"id":"21","no":21,"k":"痛","word":"疼痛","wr":"とうつう","r":"ツウ / いた・い","pos":"名詞/形容詞","hint":"疒（病気）＋甬（突き通る道）","mean":"痛みが体を突き通る。利用者の「腹痛」「関節痛」「疼痛緩和」。","si":"වේදනාව / රිදෙනවා"},{"id":"22","no":22,"k":"液","word":"輸液","wr":"ゆえき","r":"エキ","pos":"名詞","hint":"氵（水）＋夜（暗く包まれる体内）","mean":"体を満たす水分。「点滴輸液」「胃液」「血液検査」。","si":"දියර / යුෂ"},{"id":"23","no":23,"k":"療","word":"治療","wr":"ちりょう","r":"リョウ","pos":"名詞","hint":"疒（病気）＋寮（かがり火で温めて治す）","mean":"病気や怪我を治す。「医療行為」「理学療法」「療養生活」。","si":"ප්‍රතිකාරය"},{"id":"24","no":24,"k":"処","word":"処置","wr":"しょち","r":"ショ","pos":"名詞","hint":"夂（止まる）＋几（机）","mean":"机の前に落ち着いて物事をさばく。「傷の処置」「応急処置」。","si":"පියවර ගැනීම / පිළියම"},{"id":"25","no":25,"k":"置","word":"設置","wr":"せっち","r":"チ / お・く","pos":"名詞/動詞","hint":"罒（網で固定）＋直（まっすぐ）","mean":"物を所定の場所に置く。「手すりの設置」「コールボタンの配置」。","si":"තබනවා / පිහිටුවනවා"},{"id":"26","no":26,"k":"吸","word":"吸引","wr":"きゅういん","r":"キュウ / す・う","pos":"名詞/動詞","hint":"口（くち）＋及（追いついて届く）","mean":"息や液体を口から吸い込む。「喀痰吸引」「深呼吸」。","si":"උරනවා / ඇදගන්නවා"},{"id":"27","no":27,"k":"呼","word":"呼吸","wr":"こきゅう","r":"コ / よ・ぶ","pos":"名詞/動詞","hint":"口（くち）＋乎（声を響かせる）","mean":"息を吐き出す・声をかける。「呼名反応」「ナースコールで呼ぶ」。","si":"හුස්ම පිට කිරීම / කතා කිරීම"},{"id":"28","no":28,"k":"診","word":"診察","wr":"しんさつ","r":"シン / み・る","pos":"名詞/動詞","hint":"言（言葉）＋㐱（整えて調べる）","mean":"患者の話を聞き体を調べる。「往診」「健康診断」。","si":"වෛද්‍ය පරීක්ෂාව"},{"id":"29","no":29,"k":"皮","word":"皮膚","wr":"ひふ","r":"ヒ / かわ","pos":"名詞","hint":"手（又）で獣の毛皮を剥ぐ形","mean":"体を覆う表面の皮。「皮膚トラブル」「褥瘡（床ずれ）防止」。","si":"සම / පොත්ත"},{"id":"30","no":30,"k":"膚","word":"肌膚","wr":"きふ","r":"フ / はだ","pos":"名詞","hint":"虍（トラの毛並み）＋胃/肉（体）","mean":"人のきめ細やかな素肌。「皮膚の乾燥」「皮膚炎の保湿」。","si":"සම / ශරීර පටකය"},{"id":"31","no":31,"k":"治","word":"治療","wr":"ちりょう","r":"チ、ジ / なお・る","pos":"名詞/動詞","hint":"氵（水）＋台（平らに整える）","mean":"荒れた水を整えるように治す。「完治」「持病を治療する」。","si":"සුවපත් වීම / පාලනය"},{"id":"32","no":32,"k":"健","word":"健康","wr":"けんこう","r":"ケン / すこ・やか","pos":"名詞/形容詞","hint":"亻（人）＋建（まっすぐ立つ）","mean":"人が背筋を伸ばして元気に立つ。「健康管理」「保健指導」。","si":"නිරෝගී / සුවපත්"},{"id":"33","no":33,"k":"康","word":"健康","wr":"けんこう","r":"コウ","pos":"名詞","hint":"广（家）＋米＋手（もみ殻を払う平穏）","mean":"平穏で安らかな暮らし。「健康保険」「心身の健康」。","si":"සුවපහසුව / සාමය"},{"id":"34","no":34,"k":"防","word":"予防","wr":"よぼう","r":"ボウ / ふせ・ぐ","pos":"名詞/動詞","hint":"阝（土手・壁）＋方（四方）","mean":"壁を築いて外からの害を防ぐ。「感染症予防」「誤嚥予防」。","si":"වළක්වනවා / ආරක්ෂාව"},{"id":"35","no":35,"k":"薬","word":"投薬","wr":"とうやく","r":"ヤク / くすり","pos":"名詞","hint":"艹（植物・草）＋楽（心地よく治す）","mean":"体を癒やす草木。「内服薬」「薬の飲み忘れ防止」。","si":"ඖෂධ / බෙහෙත්"},{"id":"36","no":36,"k":"担","word":"担当","wr":"たんとう","r":"タン / にな・う","pos":"名詞/動詞","hint":"扌（手）＋詹（重い荷を背負う）","mean":"手や肩で荷物を背負い受ける。「担当フロア」「責任を担う」。","si":"උරදෙනවා / භාරගන්නවා"},{"id":"37","no":37,"k":"抱","word":"抱擁","wr":"ほうよう","r":"ホウ / だ・く、かか・える","pos":"名詞/動詞","hint":"扌（手）＋包（包み込む）","mean":"両手で大切に抱きかかえる。「体を抱き起こす」「荷物を抱える」。","si":"බදාගන්නවා / ඔසවනවා"},{"id":"38","no":38,"k":"捕","word":"捕獲","wr":"ほかく","r":"ホ / と・らえる","pos":"名詞/動詞","hint":"扌（手）＋甫（大きく広げて掴む）","mean":"逃げるものを手でしっかり掴む。「手すりを捕まえる」「捕獲」。","si":"අල්ලාගන්නවා"},{"id":"39","no":39,"k":"握","word":"把握","wr":"はあく","r":"アク / にぎ・る","pos":"名詞/動詞","hint":"扌（手）＋屋（中にすっぽり収める）","mean":"手のひらでギュッと握り込む。「握力測定」「状況を把握する」。","si":"තදින් අල්ලනවා / ග්‍රහණය"},{"id":"40","no":40,"k":"扱","word":"取扱","wr":"とりあつかい","r":"あつか・う","pos":"動詞","hint":"扌（手）＋及（手元に引き寄せる）","mean":"手で丁寧に扱う。「器具の扱い」「慎重に取り扱う」。","si":"හසුරුවනවා / සලකනවා"},{"id":"41","no":41,"k":"拾","word":"拾得","wr":"しゅうとく","r":"シュウ / ひろ・う","pos":"名詞/動詞","hint":"扌（手）＋合（ぴったり合わせる）","mean":"落ちているものを手で拾い集める。「ゴミを拾う」「拾得物」。","si":"අහුලනවා / එකතු කරනවා"},{"id":"42","no":42,"k":"捨","word":"使い捨て","wr":"つかいすて","r":"シャ / す・てる","pos":"名詞/動詞","hint":"扌（手）＋舎（手放して家を離れる）","mean":"不要なものを手放す。「使い捨てエプロン」「廃棄する」。","si":"විසි කරනවා / අත්හරිනවා"},{"id":"43","no":43,"k":"押","word":"押印","wr":"おういん","r":"オウ / お・す","pos":"名詞/動詞","hint":"扌（手）＋甲（上から被せる蓋）","mean":"上から力を込めて押す。「ナースコールを押す」「車椅子を押す」。","si":"තද කරනවා / තල්ලු කරනවා"},{"id":"44","no":44,"k":"引","word":"牽引","wr":"けんいん","r":"イン / ひ・く","pos":"名詞/動詞","hint":"弓（弓の弦）＋丨（ピンと引っ張る）","mean":"手前にグッと引っ張る。「カーテンを引く」「手前に引く」。","si":"අදිනවා / අදිනවා"},{"id":"45","no":45,"k":"介","word":"介護","wr":"かいご","r":"カイ","pos":"名詞","hint":"人＋八（間に挟まって助ける）","mean":"人と人の間に立って助ける。「訪問介護」「介護職の役割」。","si":"උපකාරය / මැදිහත්වීම"},{"id":"46","no":46,"k":"助","word":"介助","wr":"かいじょ","r":"ジョ / たす・ける","pos":"名詞/動詞","hint":"且（積み重ねる）＋力（力）","mean":"力を貸して支え助ける。「食事介助」「入浴介助」「助け合い」。","si":"උදව් කරනවා / සහය වෙනවා"},{"id":"47","no":47,"k":"養","word":"療養","wr":"りょうよう","r":"ヨウ / やしな・う","pos":"名詞/動詞","hint":"羊（滋養ある肉）＋食（食べる）","mean":"栄養を与えて大切に育てる。「栄養補給」「特別養護老人ホーム」。","si":"පෝෂණය / රැකබලාගැනීම"},{"id":"48","no":48,"k":"散","word":"散歩","wr":"さんぽ","r":"サン / ち・る","pos":"名詞/動詞","hint":"林（草木）＋攵（手で払い散らす）","mean":"四方に広がって歩く。「敷地内の散歩」「気分転換」。","si":"විසුරුවනවා / ඇවිදිනවා"},{"id":"49","no":49,"k":"敷","word":"敷布","wr":"しきふ","r":"フ / し・く","pos":"名詞/動詞","hint":"攴（手で広げる）＋旉（平らに広げる）","mean":"布などを平らに敷き詰める。「シーツを敷く」「敷布団」。","si":"අතුරනවා / එලනවා"},{"id":"50","no":50,"k":"整","word":"整理","wr":"せいり","r":"セイ / ととの・える","pos":"名詞/動詞","hint":"束（束ねる）＋攵（整える）＋正（正しく）","mean":"乱れたものを正しく整える。「身だしなみを整える」「ベッドの整理」。","si":"පිළිවෙලකට සකසනවා"},{"id":"51","no":51,"k":"替","word":"着替え","wr":"きがえ","r":"タイ / か・える","pos":"名詞/動詞","hint":"夫＋夫（交代する二人）＋日（日ごと）","mean":"別のものと入れ替える。「衣服を着替える」「シーツを取り替える」。","si":"මාරු කරනවා / වෙනස් කරනවා"},{"id":"52","no":52,"k":"渡","word":"受渡","wr":"うけわたし","r":"ト / わた・す","pos":"名詞/動詞","hint":"氵（水）＋度（向こう岸へ渡る）","mean":"水や障害を越えて相手に渡す。「申し送りを渡す」「手渡す」。","si":"පවරනවා / භාරදෙනවා"},{"id":"53","no":53,"k":"抜","word":"抜針","wr":"ばっしん","r":"バツ / ぬ・く","pos":"名詞/動詞","hint":"扌（手）＋友/犮（強く引っ張り出す）","mean":"手でグッと引き抜く。「点滴を抜く」「力を抜く」。","si":"ගලවනවා / ඇද ඉවත් කරනවා"},{"id":"54","no":54,"k":"挟","word":"挟む","wr":"はさむ","r":"キョウ / はさ・む","pos":"動詞","hint":"扌（手）＋夾（両側から人を挟む）","mean":"両側から物を挟み込む。「指をドアに挟む事故の防止」。","si":"මැදි වෙනවා / අස්සේ ඔබනවා"},{"id":"55","no":55,"k":"移","word":"移乗","wr":"いじょう","r":"イ / うつ・る","pos":"名詞/動詞","hint":"禾（稲）＋多（多くの苗を植え替える）","mean":"場所や位置を移し替える。「車椅子への移乗介助」「移動」。","si":"මාරු වෙනවා / ගමන් කරනවා"},{"id":"56","no":56,"k":"起","word":"起床","wr":"きしょう","r":"キ / お・きる","pos":"名詞/動詞","hint":"走（足を動かす）＋己（起き上がる人）","mean":"横たわっていた状態から起き上がる。「朝の起床介助」「起立動作」。","si":"නැගිටිනවා / පිබිදෙනවා"},{"id":"57","no":57,"k":"越","word":"乗り越え","wr":"のりこえ","r":"エツ / こ・す","pos":"名詞/動詞","hint":"走（進む）＋戉（大きなまさかり）","mean":"障害や境界を越えて先へ進む。「柵を乗り越える転倒の予防」。","si":"ඉක්මවා යනවා / තරණය"},{"id":"58","no":58,"k":"踏","word":"踏み込み","wr":"ふみこみ","r":"トウ / ふ・む","pos":"名詞/動詞","hint":"足（あし）＋沓（水のように重ねる）","mean":"足の裏で地面をグッと踏む。「車椅子のブレーキを踏む」。","si":"පාගනවා / පය තබනවා"},{"id":"59","no":59,"k":"屈","word":"屈曲","wr":"くっきょく","r":"クツ / かが・む","pos":"名詞/動詞","hint":"尸（かがんだ人の体）＋出（縮まる）","mean":"関節や腰を曲げてかがむ。「膝の屈曲拘縮」「屈む」。","si":"නමනවා / නැමෙනවා"},{"id":"60","no":60,"k":"伸","word":"伸展","wr":"しんてん","r":"シン / の・ばす","pos":"名詞/動詞","hint":"亻（人）＋申（稲妻がまっすぐ伸びる）","mean":"曲がっていた手足をまっすぐ伸ばす。「ストレッチで伸ばす」「背筋を伸ばす」。","si":"දිගහරිනවා / ඇදෙනවා"},{"id":"61","no":61,"k":"支","word":"支持","wr":"しじ","r":"シ / ささ・える","pos":"名詞/動詞","hint":"十（竹の枝）＋又（手でしっかり持つ）","mean":"手で枝を持って倒れないよう支える。「脇を支える」「体重を支持する」。","si":"වත්තම් කරනවා / දරාසිටිනවා"},{"id":"62","no":62,"k":"接","word":"接触","wr":"せっしょく","r":"セツ / つ・ぐ","pos":"名詞/動詞","hint":"扌（手）＋妾（身を寄せて寄り添う）","mean":"手や体がピッタリくっつく。「利用者様と密接に接する」「接触面」。","si":"ස්පර්ශ වෙනවා / ළංවෙනවා"},{"id":"63","no":63,"k":"触","word":"感触","wr":"かんしょく","r":"ショク / ふ・れる","pos":"名詞/動詞","hint":"角（ツノ）＋虫（ツノを当てる）","mean":"ツノや手で軽く触れて確かめる。「優しく肌に触れる」「触診」。","si":"අල්ලනවා / ස්පර්ශ කරනවා"},{"id":"64","no":64,"k":"戻","word":"吐き戻し","wr":"はきもどし","r":"レイ / もど・す","pos":"名詞/動詞","hint":"戸（部屋のドア）＋犬（犬が外から戻る）","mean":"元の部屋や場所へ帰る。「食事の吐き戻し」「居室へ戻る」。","si":"ආපසු හැරෙනවා / වමනය"},{"id":"65","no":65,"k":"掛","word":"掛け声","wr":"かけごえ","r":"カイ / か・ける","pos":"名詞/動詞","hint":"扌（手）＋卦（壁に札をかける）","mean":"手で壁や肩に物をかける。「毛布を掛ける」「声を掛ける」。","si":"එල්ලනවා / ආමන්ත්‍රණය"},{"id":"66","no":66,"k":"拭","word":"清拭","wr":"せいしき","r":"シキ / ふ・く","pos":"名詞/動詞","hint":"扌（手）＋式（木の道具で拭い去る）","mean":"タオルを手にして汚れを拭き取る。「全身清拭（入浴できない時の清拭）」。","si":"පිසදමනවා / පිහිනවා"},{"id":"67","no":67,"k":"換","word":"換気","wr":"かんき","r":"カン / か・える","pos":"名詞/動詞","hint":"扌（手）＋奐（両手で品物を交換する）","mean":"古いものを手放し新しいものと取り換える。「部屋の換気」「おむつ交換」。","si":"මාරු කරනවා / වාතාශ්‍රය"},{"id":"68","no":68,"k":"浴","word":"入浴","wr":"にゅうよく","r":"ヨク / あ・びる","pos":"名詞/動詞","hint":"氵（水）＋谷（谷川の水で体を洗う）","mean":"谷川の清らかな水を全身に浴びる。「入浴介助」「足浴（そくよく）」。","si":"නානවා / දිය නෑම"},{"id":"69","no":69,"k":"補","word":"補給","wr":"ほきゅう","r":"ホ / おぎな・う","pos":"名詞/動詞","hint":"衤（衣服）＋甫（布を当てて穴を塞ぐ）","mean":"足りない部分に当て布をして足す。「水分補給」「栄養を補う」。","si":"අඩුපාඩු පුරවනවා"},{"id":"70","no":70,"k":"与","word":"投与","wr":"とうよ","r":"ヨ / あた・える","pos":"名詞/動詞","hint":"一＋勺（スプーンで人に薬を分け与える）","mean":"相手に手渡して与える。「服薬投与」「安心感を与える」。","si":"ලබාදෙනවා / දෙනවා"},{"id":"71","no":71,"k":"乗","word":"乗車","wr":"じょうしゃ","r":"ジョウ / の・る","pos":"名詞/動詞","hint":"禾（木の上）＋北（人が登って乗る）","mean":"車や台の上に体を乗せる。「車椅子に乗る」「送迎車に乗車」。","si":"නගිනවා / ගමන් කරනවා"},{"id":"72","no":72,"k":"寄","word":"寄り添い","wr":"よりそい","r":"キ / よ・る","pos":"名詞/動詞","hint":"宀（屋根）＋奇（旅人が身を寄せる）","mean":"人のそばにそっと近寄る。「利用者様に寄り添うケア」「立ち寄る」。","si":"ළඟට වෙනවා / ළංවෙනවා"},{"id":"73","no":73,"k":"務","word":"業務","wr":"ぎょうむ","r":"ム / つと・める","pos":"名詞/動詞","hint":"矛（武器・道具）＋力（全力で任務を果たす）","mean":"施設で果たすべき大切な仕事。「介護業務」「夜勤業務」。","si":"රාජකාරිය / සේවය"},{"id":"74","no":74,"k":"職","word":"職員","wr":"しょくいん","r":"ショク","pos":"名詞","hint":"耳（指示をよく聞く）＋音＋戈（持ち場を守る）","mean":"自分の持ち場で働く人。「介護職員」「専門職の連携」。","si":"රැකියාව / කාර්ය මණ්ඩලය"},{"id":"75","no":75,"k":"任","word":"責任","wr":"せきにん","r":"ニン / まか・せる","pos":"名詞/動詞","hint":"亻（人）＋壬（重い荷物を背負う人）","mean":"人が重い任務を背負う。「フロアリーダーの任命」「任せる」。","si":"වගකීම / පවරනවා"},{"id":"76","no":76,"k":"係","word":"関係","wr":"かんけい","r":"ケイ / かか・る","pos":"名詞/動詞","hint":"亻（人）＋系（細い糸で繋がる）","mean":"人と人が糸で繋がって関わる。「係の者」「人間関係」。","si":"සම්බන්ධතාව / අදාළ"},{"id":"77","no":77,"k":"局","word":"薬局","wr":"やっきょく","r":"キョク","pos":"名詞","hint":"尸（部屋）＋句（区切られたスペース）","mean":"役所や施設の中の区切られた部屋。「調剤薬局」「ナースステーション（詰所）」。","si":"කාර්යාලය / අංශය"},{"id":"78","no":78,"k":"庫","word":"倉庫","wr":"そうこ","r":"コ","pos":"名詞","hint":"广（屋根のある建物）＋車（荷車を保管する）","mean":"資材や薬品を安全に保管する蔵。「リネン庫」「薬品庫の施錠」。","si":"ගබඩාව"},{"id":"79","no":79,"k":"署","word":"消防署","wr":"しょうぼうしょ","r":"ショ","pos":"名詞","hint":"罒（公の網・法）＋者（人が集まる役所）","mean":"公の職務を行う役所。「警察署」「消防署への通報訓練」。","si":"කාර්යාලය / ස්ථානය"},{"id":"80","no":80,"k":"団","word":"団体","wr":"だんたい","r":"ダン","pos":"名詞","hint":"囗（囲い）＋寸（まとめる）","mean":"多くの人が一つにまとまった集まり。「社会福祉法人団体」「団結」。","si":"කණ්ඩායම / සමූහය"},{"id":"81","no":81,"k":"設","word":"施設","wr":"しせつ","r":"セツ / もう・ける","pos":"名詞/動詞","hint":"言（言葉・計画）＋殳（道具で形を造る）","mean":"計画を立てて建物を設ける。「特別養護老人施設」「手すりの新設」。","si":"ආයතනය / පිහිටුවීම"},{"id":"82","no":82,"k":"規","word":"規定","wr":"きてい","r":"キ","pos":"名詞","hint":"夫（成人男性）＋見（丸い円を正しく測る）","mean":"乱れを防ぐための正しいコンパス・基準。「施設規定」「規則の遵守」。","si":"නීතිය / රීතිය"},{"id":"83","no":83,"k":"則","word":"規則","wr":"きそく","r":"ソク","pos":"名詞","hint":"貝（財物）＋刀（刀で基準の印を刻む）","mean":"刃物で刻まれた守るべき決まり。「就業規則」「安全の原則」。","si":"ප්‍රතිපත්තිය / රීතිය"},{"id":"84","no":84,"k":"制","word":"制度","wr":"せいど","r":"セイ","pos":"名詞","hint":"牛（生贄の肉）＋刀（正しく切り分ける）","mean":"社会の決まり・仕組み。「介護保険制度」「資格制度」。","si":"ක්‍රමය / පද්ධතිය"},{"id":"85","no":85,"k":"度","word":"温度","wr":"おんど","r":"ド、タク / たび","pos":"名詞","hint":"广（家）＋又（手で長さを物差しで測る）","mean":"物差しで測った基準・回数。「室温と湿度」「利用限度額」。","si":"ප්‍රමාණය / වාරය"},{"id":"86","no":86,"k":"案","word":"提案","wr":"ていあん","r":"アン","pos":"名詞","hint":"安（落ち着く）＋木（机）","mean":"机に向かってじっくり練った考え。「ケアプラン案」「改善案」。","si":"යෝජනාව / සැලැස්ම"},{"id":"87","no":87,"k":"件","word":"事件","wr":"じけん","r":"ケン","pos":"名詞","hint":"亻（人）＋牛（一頭ずつ数える大きな牛）","mean":"一つひとつの出来事・案件。「事故案件」「ヒヤリハット報告件数」。","si":"සිද්ධිය / කාරණය"},{"id":"88","no":88,"k":"録","word":"記録","wr":"きろく","r":"ロク","pos":"名詞","hint":"金（金属の板）＋彔（文字を彫り刻む）","mean":"後まで残るように文字を書き留める。「介護日誌の記録」「録画」。","si":"වාර්තාව / සටහන් කිරීම"},{"id":"89","no":89,"k":"報","word":"報告","wr":"ほうこく","r":"ホウ / むく・いる","pos":"名詞/動詞","hint":"幸（手錠）＋又（罪人を裁く事実を告げる）","mean":"あった事実を正しく知らせる。「日勤から夜勤への申し送り報告」。","si":"දැනුම් දීම / වාර්තාව"},{"id":"90","no":90,"k":"告","word":"告知","wr":"こくち","r":"コク / つ・げる","pos":"名詞/動詞","hint":"牛（神への生贄）＋口（言葉で告げる）","mean":"相手に向けてはっきりと伝える。「体調変化を看護師に告げる」。","si":"පවසනවා / දැනුම් දෙනවා"},{"id":"91","no":91,"k":"記","word":"記入","wr":"きにゅう","r":"キ / しる・す","pos":"名詞/動詞","hint":"言（言葉）＋己（筋道を立てて整理する）","mean":"言葉を整理して書き残す。「バイタル数値を記入する」「日誌」。","si":"ලියා තබනවා / සටහන්"},{"id":"92","no":92,"k":"査","word":"調査","wr":"ちょうさ","r":"サ","pos":"名詞","hint":"木（木材）＋且（積み上げて細かく調べる）","mean":"積み上げたものを隅々まで調べる。「介護認定調査」「監査」。","si":"විමර්ශනය / පරීක්ෂාව"},{"id":"93","no":93,"k":"検","word":"点検","wr":"てんけん","r":"ケン","pos":"名詞","hint":"木（木札）＋僉（みんな集めて漏れがないか照合）","mean":"書類や設備に落ち度がないか調べる。「車椅子の安全点検」「検温」。","si":"පරීක්ෂා කර බැලීම"},{"id":"94","no":94,"k":"定","word":"定期","wr":"ていき","r":"テイ、ジョウ / さだ・める","pos":"名詞/動詞","hint":"宀（屋根・家）＋正（足が止まる）","mean":"家の中で足がピタッと止まり決まる。「定員」「定期的な水分補給」。","si":"නියමිත / ස්ථිර"},{"id":"95","no":95,"k":"準","word":"準備","wr":"じゅんび","r":"ジュン","pos":"名詞","hint":"氵（水準器の水）＋隼（鳥が水平に飛ぶ）","mean":"水のように平らな基準を合わせる。「食事の準備」「基準値」。","si":"සූදානම / ප්‍රමිතිය"},{"id":"96","no":96,"k":"備","word":"備品","wr":"びひん","r":"ビ / そな・える","pos":"名詞/動詞","hint":"亻（人）＋𤰔（矢筒に矢を揃えておく）","mean":"いざという時のために矢を揃えておく。「災害の備え」「消耗備品の補充」。","si":"සූදානම් කර තබනවා"},{"id":"97","no":97,"k":"授","word":"教授","wr":"きょうじゅ","r":"ジュ / さず・ける","pos":"名詞/動詞","hint":"扌（手）＋受（手から手へ受け渡す）","mean":"手から手へ知識や品物を授ける。「研修の伝授」「資格の授与」。","si":"පිරිනමනවා / උගන්වනවා"},{"id":"98","no":98,"k":"受","word":"受診","wr":"じゅしん","r":"ジュ / う・ける","pos":"名詞/動詞","hint":"爫（上の手）＋冖＋又（下の手で受け取る）","mean":"相手の手から差し出されたものを受け取る。「医師の受診」「指示を受ける」。","si":"ලබාගන්නවා / භාරගන්නවා"},{"id":"99","no":99,"k":"申","word":"申請","wr":"しんせい","r":"シン / もう・す","pos":"名詞/動詞","hint":"稲妻がまっすぐ伸びる形（神に申し上げる）","mean":"目上の人に言葉をまっすぐ述べる。「要介護認定の申請」「申し出」。","si":"ඉල්ලුම් කරනවා / ප්‍රකාශ"},{"id":"100","no":100,"k":"込","word":"申し込む","wr":"もうしこむ","r":"こ・む","pos":"動詞","hint":"辶（道を進む）＋入（中に入り込む）","mean":"中へグッと入り込む。「施設利用の申し込み」「心を込める」。","si":"ඇතුළත් වෙනවා / යොමු කරනවා"},{"id":"101","no":101,"k":"頼","word":"信頼","wr":"しんらい","r":"ライ / たの・む、たよ・る","pos":"名詞/動詞","hint":"束（荷を背負う）＋頁（頭を相手に預ける）","mean":"頭を相手に預けて頼りにする。「利用者様との信頼関係」「依頼」。","si":"විශ්වාසය / ඉල්ලීම"},{"id":"102","no":102,"k":"契","word":"契約","wr":"けいやく","r":"ケイ","pos":"名詞","hint":"丰（刻み目）＋刀（割り符）＋大（人）","mean":"割り符を二つに割って互いに持つ約束。「入所契約」「契約書への同意」。","si":"ගිවිසුම"},{"id":"103","no":103,"k":"約","word":"予約","wr":"よやく","r":"ヤク","pos":"名詞","hint":"糸（糸を束ねる）＋勺（すくい取る）","mean":"糸でキュッと束ねて結ぶ。「病院の受診予約」「契約の遵守」。","si":"පොරොන්දුව / වෙන්කරවා ගැනීම"},{"id":"104","no":104,"k":"類","word":"書類","wr":"しょるい","r":"ルイ","pos":"名詞","hint":"米（穀物の種）＋犬＋頁（頭で分類する）","mean":"同じ性質の仲間を集める。「介護記録書類」「洗濯物の仕分け分類」。","si":"වර්ගය / ලේඛන"},{"id":"105","no":105,"k":"表","word":"表面","wr":"ひょうめん","r":"ヒョウ / おもて、あらわ・す","pos":"名詞/動詞","hint":"衣（衣服）＋毛（毛皮の毛を表に向ける）","mean":"外側の見える部分・一覧表。「フェイスシート（居宅サービス計画書表）」。","si":"මතුපිට / වගුව"},{"id":"106","no":106,"k":"印","word":"捺印","wr":"なついん","r":"イン / しるし","pos":"名詞","hint":"爪（手で押す）＋卩（ひざまずく人）","mean":"上から手でギュッと押し付けるしるし。「印鑑を押す」「受領印」。","si":"මුද්‍රාව / ලකුණ"},{"id":"107","no":107,"k":"札","word":"名札","wr":"なふだ","r":"サツ / ふだ","pos":"名詞","hint":"木（木材）＋乚（曲がった薄い板）","mean":"木で作った薄い板・チケット。「職員の名札」「処方箋の番号札」。","si":"පුවරුව / කාඩ්පත"},{"id":"108","no":108,"k":"領","word":"領収書","wr":"りょうしゅうしょ","r":"リョウ","pos":"名詞","hint":"令（お告げを聞く）＋頁（襟首を掴んで統括する）","mean":"全体をまとめて引き受ける。「利用料金の領収書」「要領」。","si":"භාරගැනීම / කුවිතාන්සිය"},{"id":"109","no":109,"k":"収","word":"収納","wr":"しゅうのう","r":"シュウ / おさ・める","pos":"名詞/動詞","hint":"丩（からまる糸）＋攵（手で引き締めて収める）","mean":"散らかったものを中にすっきりと収める。「車椅子の収納」「収入」。","si":"තැන්පත් කරනවා / අස්කරනවා"},{"id":"110","no":110,"k":"済","word":"返済","wr":"へんさい","r":"サイ、セイ / す・む","pos":"名詞/動詞","hint":"氵（水）＋斉（平らに揃う＝水面が整う）","mean":"問題が片付いて平穏に終わる。「服薬完了（服薬済）」「決済済」。","si":"අවසන් වූ / ගෙවා නිම කළ"},{"id":"111","no":111,"k":"届","word":"届出","wr":"とどけで","r":"とど・く","pos":"名詞/動詞","hint":"尸（人の体）＋由（突き抜ける＝届く）","mean":"目的地まで品物や書類を送り届ける。「欠勤届」「荷物が届く」。","si":"ළඟා වෙනවා / දැනුම්දීම"},{"id":"112","no":112,"k":"管","word":"管理","wr":"かんり","r":"カン / くだ","pos":"名詞","hint":"竹（竹の筒）＋官（役所の公務）","mean":"竹の筒のように筋を通して統制する。「衛生管理」「胃ろうカテーテルチューブ（管）」。","si":"පාලනය / නළය"},{"id":"113","no":113,"k":"悩","word":"苦悩","wr":"くのう","r":"ノウ / なや・む","pos":"名詞/動詞","hint":"忄（心）＋脳（頭がぐるぐるモヤモヤする）","mean":"頭と心がモヤモヤして苦しむ。「介護疲れの悩み」「健康上の悩み」。","si":"මනෝ ගැටලුව / දුක"},{"id":"114","no":114,"k":"怒","word":"怒り","wr":"いかり","r":"ド / おこ・る、いか・る","pos":"名詞/動詞","hint":"奴（屈従する人）＋心（感情が爆発する）","mean":"抑えきれない憤りの感情。「突然怒り出す周辺症状（BPSD）への対応」。","si":"කේන්තිය / කෝපය"},{"id":"115","no":115,"k":"悲","word":"悲哀","wr":"ひあい","r":"ヒ / かな・しい","pos":"名詞/形容詞","hint":"非（鳥の羽が裂ける）＋心（心が裂ける）","mean":"胸が引き裂かれるように辛い。「悲しみに寄り添う傾聴ケア」。","si":"දුක / ශෝකය"},{"id":"116","no":116,"k":"喜","word":"歓喜","wr":"かんき","r":"キ / よろこ・ぶ","pos":"名詞/動詞","hint":"壴（太鼓を叩いて祝う）＋口（笑い合う）","mean":"太鼓を叩いてみんなで笑い喜ぶ。「レクリエーションで喜ぶ笑顔」。","si":"සතුට / ප්‍රීතිය"},{"id":"117","no":117,"k":"幸","word":"幸福","wr":"こうふく","r":"コウ / さいわ・い、しあわ・せ","pos":"名詞/形容詞","hint":"手錠から免れて無事であった幸運の形","mean":"災難から免れて穏やかである。「住み慣れた地域での幸せな余生」。","si":"සතුට / වාසනාව"},{"id":"118","no":118,"k":"恐","word":"恐縮","wr":"きょうしゅく","r":"キョウ / おそ・れる","pos":"名詞/動詞","hint":"凡（帆が風に震える）＋工＋心（心が震える）","mean":"恐ろしくて心がブルブル震える。「夜間の幻覚による恐怖心」。","si":"බිය / භීතිය"},{"id":"119","no":119,"k":"驚","word":"驚愕","wr":"きょうがく","r":"キョウ / おどろ・く","pos":"名詞/動詞","hint":"敬（身をすくめる）＋馬（馬が突然跳ね上がる）","mean":"馬が突然物音に跳ね上がるようにびっくりする。「後ろからの急な声かけで驚かせない」。","si":"පුදුමය / තිගැස්ම"},{"id":"120","no":120,"k":"惑","word":"戸惑い","wr":"とまどい","r":"ワク / まど・う","pos":"名詞/動詞","hint":"或（国境を兵士が迷う）＋心（心が迷う）","mean":"どうすべきか心が迷って判断がつかない。「新しい環境への戸惑い」。","si":"අන්දමන්ද වීම / පැටලීම"},{"id":"121","no":121,"k":"望","word":"要望","wr":"ようぼう","r":"ボウ、モウ / のぞ・む","pos":"名詞/動詞","hint":"亡（見えなくなる）＋月＋王（背伸びして遠くを見る人）","mean":"遠くの月を背伸びして見るように願う。「利用者様の要望に応える」。","si":"බලාපොරොත්තුව / ඉල්ලීම"},{"id":"122","no":122,"k":"悔","word":"後悔","wr":"こうかい","r":"カイ / くや・しい、く・やむ","pos":"名詞/動詞/形容詞","hint":"忄（心）＋毎（心がモヤモヤ波打つ）","mean":"過去の失敗を思って心が痛む。「事故を振り返り後悔しないケア」。","si":"කනගාටුව / පසුතැවීම"},{"id":"123","no":123,"k":"恥","word":"羞恥心","wr":"しゅうちしん","r":"チ / は・ずかしい","pos":"名詞/形容詞","hint":"耳（耳が赤くなる）＋心（恥ずかしい心）","mean":"耳まで赤くなるほど照れくさい。「入浴・排泄介助時の羞恥心への配慮」。","si":"ලැජ්ජාව"},{"id":"124","no":124,"k":"疑","word":"疑問","wr":"ぎもん","r":"ギ / うたが・う","pos":"名詞/動詞","hint":"匕（立ち止まる人）＋矢＋マ＋疋（足がもたつく）","mean":"道に迷ってキョロキョロ立ち止まる。「服薬内容に疑問を感じたら確認」。","si":"සැකය / ප්‍රශ්නය"},{"id":"125","no":125,"k":"意","word":"意思","wr":"いし","r":"イ","pos":"名詞","hint":"音（心の声）＋心（心臓）","mean":"心の中で思っている本当の気持ち。「利用者の意思尊重」「意欲の向上」。","si":"අදහස / චේතනාව"},{"id":"126","no":126,"k":"想","word":"想像","wr":"そうぞう","r":"ソウ、ソ","pos":"名詞/動詞","hint":"相（互いに見合う）＋心（心に思い描く）","mean":"相手の姿や気持ちを心に思い描く。「相手の立場を想う」「感想」。","si":"සිතුවිල්ල / කල්පනාව"},{"id":"127","no":127,"k":"感","word":"感謝","wr":"かんしゃ","r":"カン / かん・じる","pos":"名詞/動詞","hint":"咸（皆が心を動かされる）＋心（心）","mean":"心が揺れ動いて感じる。「家族への感謝」「バイタルの異常を感じる」。","si":"හැඟීම / ස්තූතිය"},{"id":"128","no":128,"k":"態","word":"態度","wr":"たいど","r":"タイ","pos":"名詞","hint":"能（クマのような力強い体）＋心（心のありよう）","mean":"心の内が外の姿・振る舞いに現れる。「接遇態度」「容態の急変」。","si":"ඉරියව්ව / ආකල්පය"},{"id":"129","no":129,"k":"識","word":"意識","wr":"いしき","r":"シキ","pos":"名詞","hint":"言（言葉）＋音＋戈（印を付けて見分ける）","mean":"物事を正しく見分けて理解する。「意識レベルの確認（JCS/GCS）」。","si":"සිහිය / දැනුවත්භාවය"},{"id":"130","no":130,"k":"認","word":"確認","wr":"かくにん","r":"ニン / みと・める","pos":"名詞/動詞","hint":"言（言葉）＋忍（じっと見届ける）","mean":"言葉でじっと確かめて受け入れる。「誤薬防止のダブル確認」「認知症」。","si":"පිළිගැනීම / තහවුරු කිරීම"},{"id":"131","no":131,"k":"覚","word":"覚醒","wr":"かくせい","r":"カク / おぼ・える、さ・める","pos":"名詞/動詞","hint":"爻（交わる知恵）＋見（目で見てハッと気づく）","mean":"眠りから目が覚める／頭にしっかり記憶する。「覚醒状態」「感覚」。","si":"ඇහැරීම / මතක තබාගැනීම"},{"id":"132","no":132,"k":"念","word":"念頭","wr":"ねんとう","r":"ネン","pos":"名詞","hint":"今（いま・現在の瞬間）＋心（心に留める）","mean":"今の心をじっと留めて忘れない。「安全第一を念頭に置く」「信念」。","si":"කල්පනාව / අවධානය"},{"id":"133","no":133,"k":"志","word":"志望","wr":"しぼう","r":"シ / こころざ・す","pos":"名詞/動詞","hint":"士（前へ進む人）＋心（心に決めた目標）","mean":"心が目指して進む目標。「介護福祉士を志す」「志向」。","si":"අභිලාෂය / අධිෂ්ඨානය"},{"id":"134","no":134,"k":"願","word":"依頼","wr":"いらい","r":"ガン / ねが・う","pos":"名詞/動詞","hint":"原（水源）＋頁（頭を下げて頼み込む）","mean":"頭を深く下げて相手に望む。「受診のお願い」「利用者の願いを叶える」。","si":"ඉල්ලීම / ප්‍රර්ථනාව"},{"id":"135","no":135,"k":"信","word":"信頼","wr":"しんらい","r":"シン / しん・じる","pos":"名詞/動詞","hint":"亻（人）＋言（嘘のない確かな言葉）","mean":"人の言葉を嘘偽りなく信じる。「利用者・家族との信頼」「通信」。","si":"විශ්වාසය"},{"id":"136","no":136,"k":"互","word":"相互","wr":"そうご","r":"ゴ / たが・い","pos":"名詞/副詞","hint":"糸巻きの枠が上下で交互に組み合わさる形","mean":"両者が対等に関わり合う。「スタッフ相互の助け合い」「互助」。","si":"එකිනෙකා / අන්‍යෝන්‍ය"},{"id":"137","no":137,"k":"共","word":"共同","wr":"きょうどう","r":"キョウ / とも","pos":"名詞/副詞","hint":"両手で一つの物を捧げ持つ形","mean":"二人以上が力を一つに合わせる。「共同生活援助（グループホーム）」。","si":"එක්ව / සහභාගිත්වයෙන්"},{"id":"138","no":138,"k":"敬","word":"敬老","wr":"けいろう","r":"ケイ / うやま・う","pos":"名詞/動詞","hint":"苟（身を正してかしこまる）＋攵（手で背筋を伸ばす）","mean":"相手に礼を尽くして尊ぶ。「敬老の日」「敬語を使った丁寧な会話」。","si":"ගෞරවය / වැඳුම් පිදුම්"},{"id":"139","no":139,"k":"礼","word":"礼儀","wr":"れいぎ","r":"レイ、ライ","pos":"名詞","hint":"示（神への祭壇）＋豊（供物を捧げる器）","mean":"相手に対して礼儀作法を尽くす。「お礼の言葉」「礼儀正しい挨拶」。","si":"ආචාරශීලී බව / ස්තූතිය"},{"id":"140","no":140,"k":"配","word":"配慮","wr":"はいりょ","r":"ハイ / くば・る","pos":"名詞/動詞","hint":"酉（酒瓶）＋己（ひざまずいて酒を配る）","mean":"周囲に偏りなく行き渡らせる。「プライバシーへの配慮」「食事の配膳」。","si":"සැලකිල්ල / බෙදාහැරීම"},{"id":"141","no":141,"k":"慮","word":"考慮","wr":"こうりょ","r":"リョ","pos":"名詞/動詞","hint":"虍（トラのように慎重に歩む）＋思（心でじっくり考える）","mean":"周囲の状況を深く思い巡らせる。「利用者のペースを考慮する」。","si":"සිතා බැලීම / සැලකිල්ල"},{"id":"142","no":142,"k":"謙","word":"謙虚","wr":"けんきょ","r":"ケン","pos":"な形容詞","hint":"言（言葉）＋兼（二つをまとめて小さく控える）","mean":"自分の言葉や態度を控えめにする。「謙虚な姿勢で教えを請う」。","si":"නිහතමානී"},{"id":"143","no":143,"k":"虚","word":"空虚","wr":"くうきょ","r":"キョ、コ","pos":"な形容詞/名詞","hint":"虍（丘の上のトラ）＋丘（中が空っぽの丘）","mean":"中身が何もなくからっぽ。「心をからっぽにして傾聴する」「謙虚」。","si":"හිස් / සරල"},{"id":"144","no":144,"k":"素","word":"素直","wr":"すなお","r":"ソ、ス","pos":"名詞/な形容詞","hint":"生糸（染めていない純白の絹糸）の形","mean":"手が加えられていないありのまま。「素直な受け答え」「酸素（さんそ）」。","si":"අවංක / සරල"},{"id":"145","no":145,"k":"直","word":"直後","wr":"ちょくご","r":"チョク、ジキ / ただ・ちに、なお・す","pos":"名詞/副詞/動詞","hint":"十（十方を見通す）＋目＋乚（まっすぐ見つめる目）","mean":"曲がらずまっすぐ進む・手直しする。「食後直後の服薬」「姿勢を直す」。","si":"කෙලින් / වහාම / නිවැරදි කිරීම"},{"id":"146","no":146,"k":"愛","word":"愛情","wr":"あいじょう","r":"アイ","pos":"名詞","hint":"受（胸を詰まらせる）＋心＋夊（ゆっくり歩み寄る足）","mean":"人を大切に思って心から寄り添う。「深い愛情をもって接する」「友愛」。","si":"ආදරය / කරුණාව"},{"id":"147","no":147,"k":"憎","word":"憎悪","wr":"ぞうお","r":"ゾウ / にく・む、にく・い","pos":"名詞/動詞/形容詞","hint":"忄（心）＋曽（煙が重なり立ち上る）","mean":"胸の中に怒りや悔しさが重なり湧き上がる。「不条理な病を憎む」。","si":"වෛරය / අප්‍රසාදය"},{"id":"148","no":148,"k":"慰","word":"慰労","wr":"いろう","r":"イ / なぐさ・める","pos":"名詞/動詞","hint":"心（心）＋尉（手で火を押さえて平らにする）","mean":"高ぶった心を手のひらでなでて落ち着かせる。「悲しむ家族を慰める」。","si":"සැනසීම / සනසනවා"},{"id":"149","no":149,"k":"怠","word":"怠慢","wr":"たいまん","r":"タイ / なま・ける、おこた・る","pos":"名詞/動詞","hint":"心（心）＋台（緊張が緩む）","mean":"心の張りが緩んでさぼる。「観察を怠ると事故に繋がる」。","si":"ප්‍රමාදය / කම්මැලිකම"},{"id":"150","no":150,"k":"勝","word":"勝手","wr":"かって","r":"ショウ / か・つ","pos":"名詞/動詞","hint":"月（肉体）＋券（力強く持ち上げる）","mean":"力で相手を上回る／自分の都合。「勝手な単独行動は危険」「勝利」。","si":"ජයග්‍රහණය / තමන්ගේ කැමැත්ත"},{"id":"151","no":151,"k":"険","word":"危険","wr":"きけん","r":"ケン / けわ・しい","pos":"名詞/形容詞","hint":"阝（険しい崖）＋僉（狭い場所に崖が集中する）","mean":"切り立った崖のように危ない。「危険予知訓練（KYT）」「険しい顔」。","si":"අන්තරාය / බෑවුම් සහිත"},{"id":"152","no":152,"k":"激","word":"激痛","wr":"げきつう","r":"ゲキ / はげ・しい","pos":"名詞/形容詞","hint":"氵（激しい水流）＋敫（白く光る水しぶき）","mean":"水が岩に激突するように勢いが強い。「急激な体温変化」「激しい痛み」。","si":"දරුණු / තදබල"},{"id":"153","no":153,"k":"乏","word":"欠乏","wr":"けつぼう","r":"ボウ / とぼ・しい","pos":"名詞/形容詞","hint":"之（前に進む）の反対・足が曲がって進まない形","mean":"手元に必要なものがなくて困る。「水分欠乏（脱水）」「経験が乏しい」。","si":"හිඟකම / අඩුව"},{"id":"154","no":154,"k":"荒","word":"荒天","wr":"こうてん","r":"コウ / あら・い、あ・れる","pos":"名詞/動詞/形容詞","hint":"艹（雑草）＋亡＋川（草木が生い茂り氾濫する）","mean":"秩序がなく荒れ狂っている。「肌が荒れる」「呼吸が荒くなる」。","si":"රළු / දරුණු / වියලි"},{"id":"155","no":155,"k":"慌","word":"恐慌","wr":"きょうこう","r":"コウ / あわ・てる、あわただ・しい","pos":"名詞/動詞/形容詞","hint":"忄（心）＋荒（心が大荒れになる）","mean":"突然の出来事に心が大荒れになって取り乱す。「慌てず落ち着いて通報」。","si":"කලබලය / කලබල වෙනවා"},{"id":"156","no":156,"k":"乱","word":"混乱","wr":"こんらん","r":"ラン / みだ・れる","pos":"名詞/動詞","hint":"舌（もつれた糸）＋又（手で解こうとして乱れる）","mean":"順序や秩序が崩れてバラバラになる。「頭が混乱する」「呼吸の乱れ」。","si":"අවුල් වීම / වියවුල"},{"id":"157","no":157,"k":"暴","word":"暴行","wr":"ぼうこう","r":"ボウ、バク / あば・れる","pos":"名詞/動詞","hint":"日（太陽）＋一＋出＋廾（手で獣を殴り殺す荒々しさ）","mean":"理性を失って手荒に暴れる。「暴力・暴言の防止」「急激に暴れる」。","si":"ප්‍රචණ්ඩත්වය / රළු"},{"id":"158","no":158,"k":"穏","word":"平穏","wr":"へいおん","r":"オン / おだ・やか","pos":"な形容詞/名詞","hint":"禾（稲）＋爪＋工＋心（豊かな収穫に心が安らぐ）","mean":"風波が立たず静かで落ち着いている。「穏やかな表情」「平穏な生活」。","si":"සන්සුන් / සාමකාමී"},{"id":"159","no":159,"k":"曖","word":"曖昧","wr":"あいまい","r":"アイ","pos":"な形容詞","hint":"日（太陽）＋愛（光がかすんでぼやける）","mean":"太陽の光がかすんではっきり見えない。「指示を曖昧にせず明確に」。","si":"අපැහැදිලි"},{"id":"160","no":160,"k":"昧","word":"曖昧","wr":"あいまい","r":"マイ","pos":"な形容詞","hint":"日（太陽）＋未（まだ太陽が昇りきらない薄暗さ）","mean":"薄暗くて物事の境目がわからない。「曖昧な返答は避ける」。","si":"මන්දපැහැදිලි / අඳුරු"},{"id":"161","no":161,"k":"厄","word":"厄介","wr":"やっかい","r":"ヤク","pos":"名詞/な形容詞","hint":"厂（崖）＋卩（人が崖の下で押しつぶされる災難）","mean":"身動きが取れなくなる災い。「感染症は厄介な問題」「厄払い」。","si":"කරදරය / ව්‍යසනය"},{"id":"162","no":162,"k":"厳","word":"厳重","wr":"げんじゅう","r":"ゲン、ゴン / きび・しい","pos":"な形容詞/名詞","hint":"吅（口々に叫ぶ）＋厂＋敢（厳しい態度で引き締める）","mean":"手加減なく厳しく引き締める。「厳重な施錠確認」「厳しい表情」。","si":"දැඩි / තදින් / දැඩිව"},{"id":"163","no":163,"k":"雑","word":"雑菌","wr":"ざっきん","r":"ザツ、ゾウ / まじ・る","pos":"名詞/動詞","hint":"九（多くの数）＋木＋衣（色々な模様の布が混ざる）","mean":"色々なものが入り混じっている。「雑菌の繁殖を防ぐ」「複雑な手続き」。","si":"විවිධ / අපිරිසිදු / මිශ්‍ර"},{"id":"164","no":164,"k":"困","word":"困難","wr":"こんなん","r":"コン / こま・る","pos":"名詞/動詞","hint":"囗（四方の囲い）＋木（木が囲まれて枝を伸ばせない）","mean":"四方を囲まれて身動きが取れず困り果てる。「日常生活の困りごと」。","si":"අපහසුතාව / කරදරය"},{"id":"165","no":165,"k":"難","word":"難病","wr":"なんびょう","r":"ナン / むずか・しい","pos":"名詞/形容詞","hint":"堇（火で土を焼く苦しみ）＋隹（鳥）","mean":"簡単には通り抜けられない苦難。「難聴（耳が遠い）」「誤嚥の難しさ」。","si":"අසීරු / දුෂ්කර"},{"id":"166","no":166,"k":"浮","word":"浮腫","wr":"ふしゅ","r":"フ / う・く、う・かぶ","pos":"名詞/動詞","hint":"氵（水）＋孚（親鳥がヒナを包んで水面に浮かせる）","mean":"水の上にプカプカ浮かび上がる。「浮腫（むくみ）の確認」「思い浮かぶ」。","si":"පාවෙනවා / ඉදිමුම"},{"id":"167","no":167,"k":"沈","word":"沈下","wr":"ちんか","r":"チン / しず・む","pos":"名詞/動詞","hint":"氵（水）＋冘（人が首かせを付けられて水に沈む）","mean":"水の中へ底深く沈んでいく。「気持ちが沈む」「沈黙する」。","si":"ගිලෙනවා / බැසයනවා"},{"id":"168","no":168,"k":"濃","word":"濃厚","wr":"のうこう","r":"ノウ / こ・い","pos":"名詞/な形容詞","hint":"氵（水）＋農（水分がたっぷり満ちている）","mean":"色や味がしっかり詰まって濃い。「濃厚流動食」「濃厚接触」。","si":"ඝන / තද (පාට/රස)"},{"id":"169","no":169,"k":"薄","word":"薄弱","wr":"はくじゃく","r":"ハク / うす・い","pos":"名詞/形容詞","hint":"艹（草）＋溥（水が広く浅く広がる）","mean":"厚みや濃度が少なく透き通る。「皮膚が薄い」「味が薄い減塩食」。","si":"සිහින් / ලා (පාට/දියර)"},{"id":"170","no":170,"k":"急","word":"急変","wr":"きゅうへん","r":"キュウ / いそ・ぐ","pos":"名詞/動詞","hint":"⺈＋彐＋心（心臓に矢が刺さるように突然迫る）","mean":"時間がなく差し迫って慌ただしい。「体調の急変」「急ぎの連絡」。","si":"හදිසි / ඉක්මන්"},{"id":"171","no":171,"k":"劇","word":"激劇","wr":"げきげき","r":"ゲキ","pos":"名詞","hint":"虍（トラ）＋豕（イノシシ）＋刀（獣同士が激しく戦う劇）","mean":"変化が極めて激しく急激。「劇的な改善」「劇薬の保管」。","si":"නාට්‍යමය / තදබල"},{"id":"172","no":172,"k":"利","word":"利点","wr":"りてん","r":"リ / き・く","pos":"名詞/動詞","hint":"禾（稲）＋刀（鋭い鎌でサクサク稲を刈る）","mean":"刃物の切れ味がよく役に立つ。「便利な福祉用具」「利き手」。","si":"වාසිය / ප්‍රයෝජනය"},{"id":"173","no":173,"k":"若","word":"若年","wr":"じゃくねん","r":"ジャク、ニャク / わか・い","pos":"名詞/形容詞","hint":"艹（しなやかな草）＋右（髪を手で整える若い巫女）","mean":"年が若く生命力にあふれる。「若年性認知症」「若々しい」。","si":"තරුණ / ළපටි"},{"id":"174","no":174,"k":"苦","word":"苦痛","wr":"くつう","r":"ク / くる・しい、にが・い","pos":"名詞/動詞/形容詞","hint":"艹（苦い草）＋古（古い）","mean":"口にすると顔が歪むほど苦い・つらい。「息苦しい」「苦痛を和らげる」。","si":"වේදනාකාරී / තිත්ත"},{"id":"175","no":175,"k":"純","word":"純粋","wr":"じゅんすい","r":"ジュン","pos":"名詞/な形容詞","hint":"糸（混じり気のない生糸）＋屯（芽が地中で純粋に育つ）","mean":"余計な混ざり物が何もない。「純粋な心」「純アルコール量」。","si":"පිරිසිදු / නිර්මල"},{"id":"176","no":176,"k":"余","word":"余裕","wr":"よゆう","r":"ヨ / あま・る","pos":"名詞/動詞","hint":"人＋干（屋根の下に空間がゆったり余っている）","mean":"必要な分を超えて後に残る。「時間に余裕を持つ」「余計な力」。","si":"ඉතිරි / අතිරික්ත"},{"id":"177","no":177,"k":"満","word":"満足","wr":"まんぞく","r":"マン / み・ちる","pos":"名詞/動詞","hint":"氵（水）＋廿＋両（器の両側いっぱいまで水が入る）","mean":"器の隅々まで隙間なく満ちる。「利用者の満足度」「満腹」。","si":"පිරුණු / සෑහීමකට පත්"},{"id":"178","no":178,"k":"欠","word":"欠損","wr":"けっそん","r":"ケツ / か・ける","pos":"名詞/動詞","hint":"あくびをして口を大きく開ける人の形（中に何もない）","mean":"あるべき一部分が抜けて足りない。「欠勤」「歯の欠損」「欠かす」。","si":"අඩුව / නොමැතිකම"},{"id":"179","no":179,"k":"損","word":"損傷","wr":"そんしょう","r":"ソン / そこ・なう","pos":"名詞/動詞","hint":"扌（手）＋員（大切な財宝の器を落として壊す）","mean":"傷がついて価値や機能が減る。「皮膚の損傷」「健康を損なう」。","si":"හානිය / පාඩුව"},{"id":"180","no":180,"k":"普","word":"普通","wr":"ふつう","r":"フ","pos":"名詞/副詞","hint":"並（二つのものが並ぶ）＋日（太陽が平等に万物を照らす）","mean":"太陽の光のようにどこにでも広く行き渡る。「普通の食事形態（常食）」。","si":"සාමාන්‍ය / සුලබ"},{"id":"181","no":181,"k":"常","word":"日常","wr":"にちじょう","r":"ジョウ / つね","pos":"名詞/副詞","hint":"尚（高く掲げる旗）＋巾（常に布が垂れ下がって変わらない）","mean":"いつの時代・時も変わらず当たり前。「日常生活動作（ADL）」「非常時」。","si":"නිරන්තර / සාමාන්‍ය"},{"id":"182","no":182,"k":"偉","word":"偉大","wr":"いだい","r":"イ / えら・い","pos":"名詞/な形容詞","hint":"亻（人）＋韋（外側をぐるりと守る強大な力）","mean":"並外れて優れていて立派。「偉大な功績」「偉そうにしない」。","si":"ශ්‍රේෂ්ඨ / විශිෂ්ට"},{"id":"183","no":183,"k":"奇","word":"奇異","wr":"きい","r":"キ","pos":"名詞/な形容詞","hint":"大（手足を広げた人）＋可（普通でない姿勢で立つ）","mean":"普通とは違って変わっている。「奇妙な行動の記録」「奇跡」。","si":"අමුතු / පුදුම"},{"id":"184","no":184,"k":"妙","word":"微妙","wr":"びみょう","r":"ミョウ","pos":"な形容詞/名詞","hint":"女（女性）＋少（繊細で若い）","mean":"言葉では言い表せないほど不思議で細かい。「微妙な体調変化」「絶妙」。","si":"සියුම් / අමුතු"},{"id":"185","no":185,"k":"異","word":"異常","wr":"いじょう","r":"イ / こと・なる","pos":"名詞/動詞","hint":"両手で仮面をかぶった普通でない人の形","mean":"普段とは明らかに様子が違っている。「バイタルの異常値」「異変の察知」。","si":"අසාමාන්‍ය / වෙනස්"},{"id":"186","no":186,"k":"偶","word":"偶然","wr":"ぐうぜん","r":"グウ","pos":"名詞/副詞","hint":"亻（人）＋禺（人の姿に似せて作った土偶・ペア）","mean":"二つがぴったり重なり合う／思いがけない。「偶然の一致」「偶数」。","si":"අහඹු / යුගල"},{"id":"187","no":187,"k":"均","word":"平均","wr":"へいきん","r":"キン","pos":"名詞","hint":"土（土壌）＋勻（土を平らに均等にならす）","mean":"偏りがなくどこも平らで等しい。「平均寿命」「均等に分ける」。","si":"සාමාන්‍ය / සමාන"},{"id":"188","no":188,"k":"並","word":"整列","wr":"せいれつ","r":"ヘイ / なら・ぶ、なみ","pos":"名詞/動詞","hint":"二人以上の人が横にまっすぐ並んで立つ形","mean":"間隔を揃えて一列に揃う。「並んで歩く歩行介助」「人並み」。","si":"පෙළගැසීම / සාමාන්‍ය"},{"id":"189","no":189,"k":"丸","word":"丸薬","wr":"がんやく","r":"ガン / まる・い","pos":"名詞/形容詞","hint":"人が丸くなってかがむ形","mean":"角がなくて丸い。「丸いクッションで圧迫分散」「背中を丸める」。","si":"වටකුරු / රවුම්"},{"id":"190","no":190,"k":"冷","word":"冷却","wr":"れいきゃく","r":"レイ / つめ・たい、ひ・える","pos":"名詞/動詞/形容詞","hint":"冫（氷・冷たさ）＋令（神の冷厳なお告げ）","mean":"氷のように温度が下がって冷たい。「冷罨法（患部を冷やす）」「手足の冷え」。","si":"සීතල / සිසිල්"},{"id":"191","no":191,"k":"温","word":"体温","wr":"たいおん","r":"オン / あたた・かい","pos":"名詞/動詞/形容詞","hint":"氵（水）＋皿＋日（器に入ったスープを温める）","mean":"スープのように心地よくぬくもる。「体温測定（検温）」「温罨法」。","si":"උණුසුම් / සාමාන්‍ය උෂ්ණත්වය"},{"id":"192","no":192,"k":"熱","word":"発熱","wr":"はつねつ","r":"ネツ / あつ・い","pos":"名詞/動詞/形容詞","hint":"埶（土の上に苗を植える熱気）＋灬（下からメラメラ燃える火）","mean":"火で炙られて温度がぐんと上がる。「37.5度以上の発熱」「熱中症対策」。","si":"උණ / දැඩි රස්නය"},{"id":"193","no":193,"k":"湿","word":"湿度","wr":"しつど","r":"シツ / しめ・る","pos":"名詞/動詞","hint":"氵（水）＋日＋糸＋一（布に水分がたっぷり染み込む）","mean":"空気に水分が多く含まれている。「室内の湿度を保つ（乾燥防止）」「湿布」。","si":"තෙතමනය / ආර්ද්‍රතාව"},{"id":"194","no":194,"k":"乾","word":"乾燥","wr":"かんそう","r":"カン / かわ・く","pos":"名詞/動詞","hint":"十＋日＋乞（太陽の光を浴びて水分が蒸発する）","mean":"水分が抜けてカラカラになる。「冬場の皮膚乾燥」「洗濯物を乾かす」。","si":"වියලි / වේලීම"},{"id":"195","no":195,"k":"清","word":"清潔","wr":"せいけつ","r":"セイ、ショウ / きよ・い","pos":"名詞/な形容詞","hint":"氵（水）＋青（澄み切った青い空のように澄む）","mean":"汚れや濁りがなく澄み切っている。「清潔保持（入浴・清拭）」「清掃」。","si":"පිරිසිදු / සනීපාරක්ෂක"},{"id":"196","no":196,"k":"潔","word":"簡潔","wr":"かんけつ","r":"ケツ / いさぎよ・い","pos":"名詞/な形容詞","hint":"氵（水）＋絜（麻の糸を束ねて水で洗い清める）","mean":"水で洗って汚れを完全に落とす。「清潔区域と不潔区域の区別」。","si":"පිරිසිදු / පැහැදිලි"},{"id":"197","no":197,"k":"濁","word":"濁音","wr":"だくおん","r":"ダク / にご・る","pos":"名詞/動詞","hint":"氵（水）＋蜀（泥の中に虫がうごめく）","mean":"泥や異物が混ざって不透明になる。「尿の濁り（混濁）」「言葉が濁る」。","si":"කැලඹිලි සහිත / අපැහැදිලි"},{"id":"198","no":198,"k":"弱","word":"衰弱","wr":"すいじゃく","r":"ジャク / よわ・い","pos":"名詞/動詞/形容詞","hint":"弓＋彡＋弓＋彡（しなやかな二張りの弓が柔らかくたわむ）","mean":"ピンとした張りがなく力が衰える。「体力の衰弱」「足腰が弱い」。","si":"දුර්වල"},{"id":"199","no":199,"k":"貧","word":"貧血","wr":"ひんけつ","r":"ヒン、ビン / まず・しい","pos":"名詞/形容詞","hint":"分（財産を細かく分ける）＋貝（お金が少なくなって乏しい）","mean":"手元のお金や必要な成分が足りない。「立ちくらみ・貧血症状」。","si":"අඩු / දුප්පත් / රක්තහීනතාව"},{"id":"200","no":200,"k":"富","word":"豊富","wr":"ほうふ","r":"フ、フウ / と・む","pos":"名詞/動詞/形容詞","hint":"宀（家）＋一口＋田（家の中に穀物と酒樽がたっぷり満ちる）","mean":"家の中に財産や資源が豊かに満ちている。「食物繊維が豊富な食事」。","si":"පොහොසත් / සරුසාර"},{"id":"201","no":201,"k":"固","word":"固定","wr":"こてい","r":"コ / かた・める","pos":"名詞/動詞/形容詞","hint":"囗（四方の城壁）＋古（古い城壁が頑丈に固まる）","mean":"形が変わらないようガチッと固める。「車椅子の車輪を固定」「頑固」。","si":"ස්ථිර / තද / ඝන"},{"id":"202","no":202,"k":"柔","word":"柔軟","wr":"じゅうなん","r":"ジュウ、ニュウ / やわら・かい","pos":"名詞/な形容詞","hint":"矛（しなやかな柄の武器）＋木（風に揺れるしなやかな若木）","mean":"無理な力がかかっても折れずに曲がる。「柔軟体操」「関節の柔軟性」。","si":"මෘදු / නම්‍යශීලී"},{"id":"203","no":203,"k":"細","word":"詳細","wr":"しょうさい","r":"サイ / ほそ・い、こま・かい","pos":"名詞/形容詞","hint":"糸（細い糸）＋田（小さな田んぼの区画）","mean":"糸のように細く隅々まで行き届く。「細い血管」「申し送りの詳細情報」。","si":"සිහින් / සවිස්තරාත්මක"},{"id":"204","no":204,"k":"太","word":"太陽","wr":"たいよう","r":"タイ、タ / ふと・い","pos":"名詞/形容詞","hint":"大（大きい人）＋丶（さらに肉づきが良い印）","mean":"肉づきがよく堂々として大きい。「太い血管を探す」「丸太」「極太」。","si":"මහත / ඝනකම්"},{"id":"205","no":205,"k":"厚","word":"温厚","wr":"おんこう","r":"コウ / あつ・い","pos":"名詞/な形容詞/形容詞","hint":"厂（崖）＋日＋子（崖の下に土が分厚くどっしり重なる）","mean":"上から下への幅が分厚い／人情が深い。「厚手の靴下で保温」「濃厚」。","si":"ඝනකම / උණුසුම් (හදවතින්)"},{"id":"206","no":206,"k":"期","word":"期間","wr":"きかん","r":"キ、ゴ","pos":"名詞","hint":"其（農具のふるい・周期）＋月（月の満ち欠けの巡り）","mean":"月が満ちて欠けるまでの一定の時間枠。「利用期間」「賞味期限」。","si":"කාල පරිච්ඡේදය"},{"id":"207","no":207,"k":"初","word":"初期","wr":"しょき","r":"ショ / はじ・め、うい","pos":"名詞/副詞","hint":"衤（衣服）＋刀（布にハサミを入れて服を作り始める）","mean":"物事がスタートする一番最初の時点。「認知症の初期症状」「月初め」。","si":"ආරම්භය / මුල් අවධිය"},{"id":"208","no":208,"k":"末","word":"月末","wr":"げつまつ","r":"マツ、バツ / すえ","pos":"名詞","hint":"木（木の幹）＋一（枝の先端の一番端っこ）","mean":"物事の先端・一番終わりの時点。「週末」「介護報酬請求の月末処理」。","si":"අවසානය / අග"},{"id":"209","no":209,"k":"次","word":"次第","wr":"しだい","r":"ジ、シ / つぎ","pos":"名詞/副詞","hint":"冫（前の人が息を吐く）＋欠（後ろの人が口を開けて続く）","mean":"前のもののすぐ後ろに続いて現れる。「次の介助に移る」「次回」。","si":"ඊළඟ / අනුපිළිවෙල"},{"id":"210","no":210,"k":"程","word":"程度","wr":"ていど","r":"テイ / ほど","pos":"名詞","hint":"禾（稲の穂）＋呈（まっすぐ差し出して長さを測る）","mean":"物差しで測った基準・進み具合。「進行の程度」「日程表（スケジュール）」。","si":"ප්‍රමාණය / කාලසටහන"},{"id":"211","no":211,"k":"経","word":"経過","wr":"けいか","r":"ケイ、キョウ / へ・る","pos":"名詞/動詞","hint":"糸（織物のまっすぐ通る縦糸）＋巠（地下水が流れる筋道）","mean":"縦糸のように時間がまっすぐ通り過ぎる。「病状の経過観察」「経管栄養」。","si":"ගතවීම / ක්‍රියාවලිය"},{"id":"212","no":212,"k":"歴","word":"病歴","wr":"びょうれき","r":"レキ","pos":"名詞","hint":"厂（崖・家並み）＋禾＋禾＋止（一歩一歩歩んできた足跡）","mean":"過去に歩んできた事実の積み重ね。「既往歴（過去の病歴）」「経歴」。","si":"ඉතිහාසය / වාර්තාව"},{"id":"213","no":213,"k":"過","word":"過去","wr":"かこ","r":"カ / す・ぎる、あやま・ち","pos":"名詞/動詞","hint":"辶（道を進む）＋咼（骨の関節をすり抜けて通り過ぎる）","mean":"その場所や時間を通り過ぎて先へ行く。「時間が経過する」「過失事故」。","si":"පසුකර යාම / අතීතය"},{"id":"214","no":214,"k":"追","word":"追加","wr":"ついか","r":"ツイ / お・う","pos":"名詞/動詞","hint":"辶（道を行く）＋𠂤（前の人の背中を追いかける）","mean":"後ろから急いで追いかけて足す。「服薬の追加」「追突事故の防止」。","si":"පස්සෙන් යාම / එකතු කිරීම"},{"id":"215","no":215,"k":"遅","word":"遅延","wr":"ちえん","r":"チ / おそ・い、おく・れる","pos":"名詞/動詞/形容詞","hint":"辶（道を行く）＋犀（サイのように歩みが非常にのろい）","mean":"予定の時間よりも足が遅れて遅くなる。「送迎車の遅れ」「遅刻」。","si":"ප්‍රමාදය / පරක්කු"},{"id":"216","no":216,"k":"速","word":"速度","wr":"そくど","r":"ソク / はや・い、すみ・やか","pos":"名詞/形容詞","hint":"辶（道を行く）＋束（荷物をキュッと引き締めて素早く走る）","mean":"無駄がなくスピーディーに進む。「迅速な応急対応」「歩行速度」。","si":"වේගය / කඩිනම්"},{"id":"217","no":217,"k":"延","word":"延長","wr":"えんちょう","r":"エン / の・びる、の・ばす","pos":"名詞/動詞","hint":"廴（長い道を足を引き伸ばしてゆっくり歩く）＋丿","mean":"期日や長さを先の方まで引き伸ばす。「利用時間の延長」「延期」。","si":"දිගු කිරීම / කල් දැමීම"},{"id":"218","no":218,"k":"再","word":"再発","wr":"さいはつ","r":"サイ、サ / ふたた・び","pos":"名詞/副詞","hint":"二本の横木を重ねてもう一度組み立て直す形","mean":"一度終わったことがもう一度行われる。「転倒の再発防止」「再開」。","si":"නැවත / දෙවන වරට"},{"id":"219","no":219,"k":"復","word":"回復","wr":"かいふく","r":"フク","pos":"名詞/動詞","hint":"彳（歩く）＋复（元の場所へ足がぐるりと戻る）","mean":"元の良い場所や状態へ戻る。「体力の回復」「リハビリによる機能回復」。","si":"යථා තත්ත්වයට පත්වීම"},{"id":"220","no":220,"k":"限","word":"限度","wr":"げんど","r":"ゲン / かぎ・る","pos":"名詞/動詞","hint":"阝（土手・境界）＋艮（後ろを振り返って立ち止まる境界）","mean":"それ以上先へは行けない境界線。「区分支給限度額」「期限を守る」。","si":"සීමාව"},{"id":"221","no":221,"k":"段","word":"段階","wr":"だんかい","r":"ダン","pos":"名詞","hint":"殳（木を叩いて刻む）＋段（階段の一段一段を刻み抜く）","mean":"物事が一歩ずつ進むステップ。「回復の段階」「階段の昇降介助」。","si":"පියවර / පඩිය"},{"id":"222","no":222,"k":"階","word":"段階","wr":"だんかい","r":"カイ","pos":"名詞","hint":"阝（土手・壁）＋皆（みんな揃って階段を一段ずつ登る）","mean":"建物やステップの重なり。「2階フロア」「要介護度の階段」。","si":"මහල / පියවර"},{"id":"223","no":223,"k":"順","word":"順番","wr":"じゅんばん","r":"ジュン","pos":"名詞/副詞","hint":"川（水が上から下へ素直に流れる）＋頁（頭）","mean":"川の流れのように逆らわずに進む筋道。「手順書の遵守」「入浴の順番」。","si":"අනුපිළිවෙල"},{"id":"224","no":224,"k":"候","word":"気候","wr":"きこう","r":"コウ","pos":"名詞","hint":"亻（人）＋矢＋丨（的を射るように遠くから季節の兆しを見る）","mean":"季節や状況の移り変わりの兆し。「季節の変わり目の天候」「徴候」。","si":"දේශගුණය / සලකුණ"},{"id":"225","no":225,"k":"刻","word":"時刻","wr":"じこく","r":"コク / きざ・む","pos":"名詞/動詞","hint":"亥（豚の骨）＋刀（日時計の針が時を細かく刻む）","mean":"刃物で細かく印を刻む。「発生時刻の記録」「食事を刻み食にする」。","si":"වේලාව / කපනවා"},{"id":"226","no":226,"k":"瞬","word":"瞬間","wr":"しゅんかん","r":"シュン","pos":"名詞","hint":"目（め）＋舜（瞬きするように素早く火花が散る）","mean":"目がパチッと瞬きするほんの一瞬。「立ち上がった瞬間のふらつき」。","si":"ක්ෂණය / මොහොත"},{"id":"227","no":227,"k":"臨","word":"臨時","wr":"りんじ","r":"リン / のぞ・む","pos":"名詞/動詞","hint":"臥（身をかがめて見下ろす）＋品（多くのものを見下ろして見守る）","mean":"その現場に自ら足を運んで対応する。「臨時職員」「臨機応変な対応」。","si":"හදිසි / එම අවස්ථාවේ"},{"id":"228","no":228,"k":"翌","word":"翌朝","wr":"よくあさ","r":"ヨク","pos":"名詞","hint":"羽（羽を広げて飛び立つ鳥）＋立（次の日の朝に飛び立つ）","mean":"夜が明けて次にやってくる日。「翌朝の申し送り」「翌日」。","si":"පසුදින / ඊළඟ දවස"},{"id":"229","no":229,"k":"昨","word":"昨日","wr":"きのう / さくじつ","r":"サク","pos":"名詞","hint":"日（太陽・一日）＋乍（昨日すっと通り過ぎた過去）","mean":"すでに通り過ぎて終わった前の日。「昨日のバイタル」「昨晩の睡眠」。","si":"ඊයේ / පසුගිය"},{"id":"230","no":230,"k":"頃","word":"近頃","wr":"ちかごろ","r":"ケイ / ころ、ごろ","pos":"名詞/副詞","hint":"ヒ（人が立ち止まる）＋頁（頭をかしげて大体の時間を見当する）","mean":"大体の目安となる時期・時刻。「10時頃の水分補給」「その頃」。","si":"ආසන්න කාලය / වේලාව"},{"id":"231","no":231,"k":"永","word":"永遠","wr":"えいえん","r":"エイ / なが・い","pos":"名詞/形容詞","hint":"水流がどこまでも途切れずに長く分岐して流れる形","mean":"途切れることなく永遠に続く。「永年勤続表彰」「永住者」。","si":"සදාකාලික / දිගුකාලීන"},{"id":"232","no":232,"k":"久","word":"久しぶり","wr":"ひさしぶり","r":"キュウ / ひさ・しい","pos":"名詞/副詞/形容詞","hint":"人が後ろから引っ張られて歩みが長く留まる形","mean":"時間が長く経っている。「久々の外出レクリエーション」「永久」。","si":"බොහෝ කලකට පසු / දීර්ඝ"},{"id":"233","no":233,"k":"昔","word":"昔話","wr":"むかしばなし","r":"セキ、シャク / むかし","pos":"名詞","hint":"廿＋日＋一（太陽が幾重にも重なって遠く過ぎ去った日々）","mean":"ずっと昔の遠い時代。「昔の思い出を語り合う回想法」。","si":"අතීතය / ඉස්සර කාලය"},{"id":"234","no":234,"k":"予","word":"予定","wr":"よてい","r":"ヨ / あらかじ・め","pos":"名詞/副詞","hint":"機織りの杼（ひ）が布の間をすり抜けて前に進む形","mean":"ことが起こる前にあらかじめ準備する。「明日の予定」「予防接種」。","si":"කල්තියා / කලින් සැලසුම් කළ"},{"id":"235","no":235,"k":"差","word":"格差","wr":"かくさ","r":"サ / さ・す","pos":"名詞/動詞","hint":"羊（羊の毛）＋左（手で毛の長さの違いを揃える）","mean":"二つのものの間に生じる違いや開き。「左右の握力の差」「体温差」。","si":"වෙනස / පරතරය"},{"id":"236","no":236,"k":"途","word":"途中","wr":"とちゅう","r":"ト","pos":"名詞","hint":"辶（道を行く）＋余（家へ帰る途中の道）","mean":"目的地へ向かう間の道のり。「移動の途中」「中途採用」。","si":"මගදී / අතරමග"},{"id":"237","no":237,"k":"週","word":"週間","wr":"しゅうかん","r":"シュウ","pos":"名詞","hint":"辶（道を進む）＋周（7日間をぐるりと一周する巡り）","mean":"月曜日から日曜日までの7日間の周期。「週間ケアプラン」「今週」。","si":"සතිය"},{"id":"238","no":238,"k":"境","word":"環境","wr":"かんきょう","r":"キョウ、ケイ / さかい","pos":"名詞","hint":"土（土の盛り上がり）＋竟（音楽が終わり区切りがつく境界）","mean":"二つの土地や世界の区切り。「居室の生活環境を整える」「国境」。","si":"පරිසරය / මායිම"},{"id":"239","no":239,"k":"域","word":"地域","wr":"ちいき","r":"イキ","pos":"名詞","hint":"土（土地）＋或（武器を持って守る区切られた土地）","mean":"一定の境界で区切られた範囲。「地域包括支援センター」「区域」。","si":"කලාපය / ප්‍රදේශය"},{"id":"240","no":240,"k":"周","word":"周囲","wr":"しゅうい","r":"シュウ / まわ・り","pos":"名詞/動詞","hint":"囗（丸い囲い）＋吉（隙間なく田畑をぐるりと囲む）","mean":"自分の真ん中を取り囲む周りの状況。「周囲の安全確認」「円周」。","si":"වටපිටාව / වටේ"},{"id":"241","no":241,"k":"辺","word":"周辺","wr":"しゅうへん","r":"ヘン / あた・り、べ","pos":"名詞","hint":"辶（道を行く）＋刀＋口（道の端っこの曲がり角）","mean":"中心から離れたすぐ近くのあたり。「施設周辺の散歩コース」「ベッド周辺」。","si":"අවට / අසල"},{"id":"242","no":242,"k":"央","word":"中央","wr":"ちゅうおう","r":"オウ","pos":"名詞","hint":"大（手足を広げた人）が首かせの中央に立っている形","mean":"全体のど真ん中の中心。「フロアの中央テーブル」「中央線」。","si":"මධ්‍යය / මැද"},{"id":"243","no":243,"k":"底","word":"靴底","wr":"くつぞこ","r":"テイ / そこ","pos":"名詞","hint":"广（家）＋氐（人が地面にかがみ込んで一番下に触れる）","mean":"物の一番下の部分。「転倒防止のため靴底の滑り止めを確認」「徹底」。","si":"යට / පතුල"},{"id":"244","no":244,"k":"頂","word":"山頂","wr":"さんちょう","r":"チョウ / いただ・く","pos":"名詞/動詞","hint":"丁（釘の頭）＋頁（頭のてっぺん）","mean":"頭のてっぺん・一番高い所／敬っていただく。「頂上」「頂戴する」。","si":"මුදුන / ලබාගන්නවා"},{"id":"245","no":245,"k":"側","word":"側部","wr":"そくぶ","r":"ソク / がわ","pos":"名詞","hint":"亻（人）＋則（物差しの横・脇腹）","mean":"中心から外れた横の面。「ベッドの側面に手すりを取り付ける」「右側」。","si":"පැත්ත / පාර්ශ්වය"},{"id":"246","no":246,"k":"政","word":"行政","wr":"ぎょうせい","r":"セイ、ショウ","pos":"名詞","hint":"正（正しく整える）＋攵（手でむち打って導く）","mean":"国や地域を正しく治める仕組み。「行政手続き」「市政」。","si":"දේශපාලනය / පරිපාලනය"},{"id":"247","no":247,"k":"議","word":"会議","wr":"かいぎ","r":"ギ","pos":"名詞/動詞","hint":"言（言葉）＋義（正しい道理）","mean":"正しい道理について言葉を交わし合う。「ケアカンファレンス（個別援助会議）」。","si":"සාකච්ඡාව / රැස්වීම"},{"id":"248","no":248,"k":"民","word":"市民","wr":"しみん","r":"ミン / たみ","pos":"名詞","hint":"目（目をつぶされた奴隷）の原字から転じ、一般の人々","mean":"国や地域に住む一般の人々。「住民票」「国民健康保険」。","si":"මහජනතාව / පුරවැසියා"},{"id":"249","no":249,"k":"連","word":"連携","wr":"れんけい","r":"レン / つら・なる、つ・れる","pos":"名詞/動詞","hint":"車（荷車）＋辶（道を行く：車が連なって進む）","mean":"多くのものが一続きに繋がる。「多職種連携（医療と介護の連携）」。","si":"සම්බන්ධතාව / එක්වීම"},{"id":"250","no":250,"k":"対","word":"対応","wr":"たいおう","r":"タイ、ツイ","pos":"名詞/動詞","hint":"丵（草を並べる）＋寸（手で向かい合わせる）","mean":"向かい合って応対する。「緊急時の対応手順」「対面面会」。","si":"මුහුණ දීම / ප්‍රතිචාරය"},{"id":"251","no":251,"k":"部","word":"部署","wr":"ぶしょ","r":"ブ","pos":"名詞","hint":"咅（分ける）＋阝（村・地域：組織を分ける）","mean":"組織全体を機能ごとに分けた一部分。「総務部」「看護部」「部屋」。","si":"අංශය / කොටස"},{"id":"252","no":252,"k":"市","word":"市役所","wr":"しやくしょ","r":"シ / いち","pos":"名詞","hint":"亠＋巾（市場に旗を立てて人が集まる場所）","mean":"人が集まる市場・行政区画。「市町村窓口」「市場調査」。","si":"නගරය / වෙළඳපොළ"},{"id":"253","no":253,"k":"相","word":"相談","wr":"そうだん","r":"ソウ、ショウ / あい","pos":"名詞/動詞","hint":"木（木）＋目（木をじっと見つめる）","mean":"互いに見つめ合って話し合う。「生活相談員（ソーシャルワーカー）」。","si":"සාකච්ඡාව / උපදේශනය"},{"id":"254","no":254,"k":"協","word":"協力","wr":"きょうりょく","r":"キョウ","pos":"名詞/動詞","hint":"十（多くの人）＋力＋力＋力（みんなで力を合わせる）","mean":"大勢の人が心を一つにして助け合う。「家族の協力」「連携と協調」。","si":"සහයෝගය / එකමුතුකම"},{"id":"255","no":255,"k":"資","word":"資料","wr":"しりょう","r":"シ","pos":"名詞","hint":"次（整える）＋貝（お金・財産）","mean":"物事を行うための元手・データ。「会議の配付資料」「資格取得」。","si":"දත්ත / සම්පත් / සුදුසුකම්"},{"id":"256","no":256,"k":"費","word":"費用","wr":"ひよう","r":"ヒ / つい・やす","pos":"名詞/動詞","hint":"弗（払う）＋貝（お金をどんどん払い出す）","mean":"目的を果たすために支払うお金。「施設利用費」「食費と居住費」。","si":"වියදම / ගාස්තුව"},{"id":"257","no":257,"k":"益","word":"利益","wr":"りえき","r":"エキ、ヤク","pos":"名詞","hint":"水が器からあふれ出る豊かな形","mean":"あふれ出るほどの儲けや助け。「社会福祉法人の公益性」「有益な情報」。","si":"ලාභය / වාසිය"},{"id":"258","no":258,"k":"割","word":"割合","wr":"わりあい","r":"カツ / わ・る、わり","pos":"名詞/動詞","hint":"害（壊す・切る）＋刀（刀で切り分ける）","mean":"全体をいくつかに切り分ける。「自己負担割合（1割〜3割）」「割引」。","si":"ප්‍රතිශතය / බෙදීම"},{"id":"259","no":259,"k":"額","word":"全額","wr":"ぜんがく","r":"ガク / ひたい","pos":"名詞","hint":"客（やってくる人）＋頁（頭・おでこ）","mean":"おでこ／計算された金額。「自己負担限度額」「支給額」。","si":"මුදල / නළල"},{"id":"260","no":260,"k":"値","word":"数値","wr":"すうち","r":"チ / ね、あたい","pos":"名詞","hint":"亻（人）＋直（まっすぐな価値を見定める）","mean":"物の価値や測った数字。「血圧の測定値」「基準値」「値段」。","si":"අගය / වටිනාකම"},{"id":"261","no":261,"k":"税","word":"税金","wr":"ぜいきん","r":"ゼイ","pos":"名詞","hint":"禾（稲・穀物）＋兌（抜き取る：収穫から納める）","mean":"国や自治体に納めるお金。「消費税」「所得税の控除」。","si":"බද්ද"},{"id":"262","no":262,"k":"貯","word":"貯金","wr":"ちょきん","r":"チョ / た・める","pos":"名詞/動詞","hint":"貝（お金）＋宁（蔵にしまい込む）","mean":"お金を将来のために大切にたくわえる。「貯金通帳の管理」。","si":"ඉතිරි කිරීම / තැන්පතුව"},{"id":"263","no":263,"k":"預","word":"預金","wr":"よきん","r":"ヨ / あず・ける、あず・かる","pos":"名詞/動詞","hint":"予（前もって）＋頁（頭を下げて頼む）","mean":"信頼して大切なものを預ける。「貴重品を預かる」「銀行預金」。","si":"භාර දෙනවා / තැන්පත් කරනවා"},{"id":"264","no":264,"k":"賃","word":"賃金","wr":"ちんぎん","r":"チン","pos":"名詞","hint":"任（任された仕事）＋貝（お金を払う）","mean":"労働や借用の対価として支払うお金。「最低賃金」「家賃」。","si":"කුලිය / වැටුප"},{"id":"265","no":265,"k":"貸","word":"貸出","wr":"かしだし","r":"タイ / か・す","pos":"名詞/動詞","hint":"代（代わりに渡す）＋貝（お金や品物）","mean":"あとで返してもらう約束で物を渡す。「福祉用具の貸与（レンタル）」。","si":"ණයට දෙනවා / කුලියට දෙනවා"},{"id":"266","no":266,"k":"借","word":"借用","wr":"しゃくよう","r":"シャク / か・りる","pos":"名詞/動詞","hint":"亻（人）＋昔（過去に借りた経緯）","mean":"あとで返す約束で人から受け取る。「車椅子の一時借用」「借金」。","si":"ණයට ගන්නවා"},{"id":"267","no":267,"k":"贈","word":"寄贈","wr":"きぞう","r":"ゾウ、ソウ / おく・る","pos":"名詞/動詞","hint":"貝（財物）＋曽（重ねて増やす）","mean":"好意や感謝を込めて相手に品物を贈る。「車椅子の寄贈」「贈り物」。","si":"තෑගි දෙනවා / පරිත්‍යාගය"},{"id":"268","no":268,"k":"賞","word":"賞与","wr":"しょうよ","r":"ショウ","pos":"名詞","hint":"尚（尊ぶ）＋貝（功績をたたえて金品を与える）","mean":"立派な成果を褒めたたえて与える。「賞与（ボーナス）」「表彰」。","si":"ත්‍යාගය / බෝනස්"},{"id":"269","no":269,"k":"販","word":"販売","wr":"はんばい","r":"ハン","pos":"名詞/動詞","hint":"貝（お金・品物）＋反（手を返して品物を売る）","mean":"品物を売ってお金に変える。「福祉用具の特定販売」「自動販売機」。","si":"විකිණීම"},{"id":"270","no":270,"k":"商","word":"商品","wr":"しょうひん","r":"ショウ / あきな・う","pos":"名詞/動詞","hint":"章＋内（遠くへ出かけて品物を取引する）","mean":"品物を売買する商い。「介護ケア関連商品」「商業施設」。","si":"වෙළඳාම / භාණ්ඩ"},{"id":"271","no":271,"k":"営","word":"運営","wr":"うんえい","r":"エイ / いとな・む","pos":"名詞/動詞","hint":"𤇾（かがり火で四方を囲む）＋呂（建物の連なり）","mean":"建物を整えて事業を続けていく。「施設の適切な運営」「営業」。","si":"පවත්වාගෙන යාම / මෙහෙයුම"},{"id":"272","no":272,"k":"業","word":"作業","wr":"さぎょう","r":"ギョウ、ゴウ / わざ","pos":"名詞","hint":"大きな楽器をかける台（定まった仕事）の形","mean":"社会的な役割として行う仕事。「作業療法士（OT）」「就業時間」。","si":"කාර්යය / රැකියාව"},{"id":"273","no":273,"k":"財","word":"財産","wr":"ざいさん","r":"ザイ、サイ","pos":"名詞","hint":"貝（お金）＋才（せき止めて蓄える）","mean":"蓄えられた金品や価値ある物。「財産の保全」「成年後見制度」。","si":"ධනය / වත්කම"},{"id":"274","no":274,"k":"給","word":"支給","wr":"しきゅう","r":"キュウ / たま・う","pos":"名詞/動詞","hint":"糸（糸を継ぎ足す）＋合（ぴったり足りるように合わせる）","mean":"必要な分を過不足なく手渡す。「高額介護サービス費の支給」「給料」。","si":"ලබා දීම / ගෙවීම"},{"id":"275","no":275,"k":"株","word":"株式","wr":"かぶしき","r":"シュ / かぶ","pos":"名詞","hint":"木（樹木）＋朱（切り株の根元）","mean":"木の切り株／会社の出資の単位。「株式会社」「切り株」。","si":"කොටස් / කොටස් වෙළඳපොළ"},{"id":"276","no":276,"k":"性","word":"安全性","wr":"あんぜんせい","r":"セイ、ショウ","pos":"接尾語/名詞","hint":"忄（心・本質）＋生（生まれつき備わった性質）","mean":"その物や人が生まれ持つ性質。「自立性」「緊急性」「女性・男性」。","si":"ස්වභාවය / ගුණාංගය"},{"id":"277","no":277,"k":"的","word":"目的","wr":"もくてき","r":"テキ / まと","pos":"接尾語/名詞","hint":"白（白い的）＋勺（矢を放って当てる中心点）","mean":"目指すべき中心の的。「介護の目的」「具体的な改善策」。","si":"අරමුණ / සහගත"},{"id":"278","no":278,"k":"格","word":"資格","wr":"しかく","r":"カク、コウ","pos":"名詞","hint":"木（木枠）＋各（ピタッと枠に収まる）","mean":"一定の基準にきちんと適合する枠。「介護福祉士の国家資格」「人格」。","si":"සුදුසුකම / තත්ත්වය"},{"id":"279","no":279,"k":"種","word":"種類","wr":"しゅるい","r":"シュ / たね","pos":"名詞","hint":"禾（穀物）＋重（重い種を選別する）","mean":"同じ特徴を持つグループ・たね。「食事形態の種類」「多職種」。","si":"වර්ගය / බීජය"},{"id":"280","no":280,"k":"倍","word":"倍率","wr":"ばいりつ","r":"バイ","pos":"名詞/副詞","hint":"亻（人）＋咅（二つに分かれて増える）","mean":"元の数量の何倍かに増える。「試験の合格倍率」「2倍に薄める」。","si":"ගුණය / දෙගුණයක්"},{"id":"281","no":281,"k":"率","word":"確率","wr":"かくりつ","r":"リツ、ソツ / ひき・いる","pos":"名詞","hint":"玄（黒い糸）＋十（束ねて割合を計算する）","mean":"全体に対する特定の割合。「有病率」「稼働率」「率先して動く」。","si":"අනුපාතය / ප්‍රතිශතය"},{"id":"282","no":282,"k":"幅","word":"歩幅","wr":"ほはば","r":"フク / はば","pos":"名詞","hint":"巾（布の横幅）＋畐（満ちる：布の端から端まで）","mean":"左右・前後の横の広がり。「歩行時の歩幅の確認」「車椅子の全幅」。","si":"පළල / පරතරය"},{"id":"283","no":283,"k":"比","word":"比較","wr":"ひかく","r":"ヒ / くら・べる","pos":"名詞/動詞","hint":"二人の人が並んで背丈を比べ合う形","mean":"二つのものを並べて違いを見比べる。「前日とのバイタル比較」。","si":"සංසන්දනය"},{"id":"284","no":284,"k":"適","word":"適切","wr":"てきせつ","r":"テキ / かな・う","pos":"な形容詞/名詞","hint":"辶（道を行く）＋啇（的にピタッと命中する）","mean":"状況にぴったり当てはまっている。「適切な介助方法」「適温（40度前後）」。","si":"සුදුසු / ගැලපෙන"},{"id":"285","no":285,"k":"応","word":"応用","wr":"おうよう","r":"オウ / こた・える","pos":"名詞/動詞","hint":"广（家）＋亻＋心（相手の求めに心から応じる）","mean":"相手の働きかけに対してリアクションする。「利用者の呼びかけに応じる」。","si":"ප්‍රතිචාරය / අනුගත වීම"},{"id":"286","no":286,"k":"合","word":"合図","wr":"あいず","r":"ゴウ、ガッ / あ・う、あ・わせる","pos":"名詞/動詞","hint":"亼（集める）＋口（容器にフタがぴったり合わさる）","mean":"二つのものが隙間なく一つに重なる。「声かけの合図」「打ち合わせ」。","si":"ගැලපීම / සංඥාව"},{"id":"287","no":287,"k":"混","word":"混雑","wr":"こんざつ","r":"コン / ま・じる、ま・ぜる","pos":"名詞/動詞","hint":"氵（水）＋昆（多くの人が入り混じる）","mean":"異なるものが入り混じって区別がつかない。「とろみ剤をよく混ぜる」。","si":"මිශ්‍ර / තදබදය"},{"id":"288","no":288,"k":"含","word":"含有","wr":"がんゆう","r":"ガン / ふく・む、ふく・める","pos":"名詞/動詞","hint":"今（口を閉じる）＋口（口の中にじっと食べ物を含む）","mean":"口の中や内部に大切に包み持つ。「水分を多く含む食材」「含嗽（うがい）」。","si":"අඩංගු / ඇතුළත්"},{"id":"289","no":289,"k":"除","word":"排除","wr":"はいじょ","r":"ジョ、ジ / のぞ・く","pos":"名詞/動詞","hint":"阝（土手・階段）＋余（余分なものを階段から払い落とす）","mean":"不要なものを取り除いて外へ出す。「感染源の排除」「危険個所を除く」。","si":"ඉවත් කිරීම / හැර"},{"id":"290","no":290,"k":"解","word":"理解","wr":"りかい","r":"カイ、ゲ / と・く、と・ける","pos":"名詞/動詞","hint":"角（牛の角）＋刀＋牛（刀で牛の骨肉をきれいに分解する）","mean":"もつれたものを解きほぐして納得する。「認知症の正しい理解」「解決」。","si":"තේරුම් ගැනීම / විසඳීම"},{"id":"291","no":291,"k":"増","word":"増加","wr":"ぞうか","r":"ゾウ / ふ・える、ま・す","pos":"名詞/動詞","hint":"土（土壌）＋曽（土をどんどん上に積み重ねる）","mean":"数量や程度が前よりも多くなる。「体重増加（水分貯留の疑い）」。","si":"වැඩි වීම"},{"id":"292","no":292,"k":"減","word":"減少","wr":"げんしょう","r":"ゲン / へ・る、へ・らす","pos":"名詞/動詞","hint":"氵（水）＋咸（水が干上がって減っていく）","mean":"数量や勢いが前よりも少なくなる。「食事摂取量の減少」「減塩食」。","si":"අඩු වීම / අඩු කිරීම"},{"id":"293","no":293,"k":"量","word":"分量","wr":"ぶんりょう","r":"リョウ / はか・る","pos":"名詞/動詞","hint":"日＋一＋里（穀物を枡に入れて重さを測る）","mean":"物の重さやかさ・ボリューム。「水分摂取量と排泄量の測定」。","si":"ප්‍රමාණය / මැනීම"},{"id":"294","no":294,"k":"測","word":"測定","wr":"そくてい","r":"ソク / はか・る","pos":"名詞/動詞","hint":"氵（水）＋則（物差しを水中に沈めて深さを測る）","mean":"物差しや機械を使って数値を正しく測る。「体温・血圧・脈拍の測定」。","si":"මැනීම"},{"id":"295","no":295,"k":"積","word":"積極的","wr":"せっきょくてき","r":"セキ / つ・む、つ・もる","pos":"名詞/動詞","hint":"禾（稲・穀物）＋責（重ねる：収穫した稲を山積みにする）","mean":"下から上へ一つひとつ積み重ねる。「介護経験の蓄積」「積極的な参加」。","si":"එකතු වීම / ක්‍රියාශීලී"},{"id":"296","no":296,"k":"極","word":"極度","wr":"きょくど","r":"キョク、ゴク / きわ・める","pos":"名詞/副詞","hint":"木（棟木）＋亟（天地の境目に届く一番高い極み）","mean":"これ以上先がない一番端・頂点。「極度の疲労」「北極・南極」。","si":"ඉතාම / අන්තයටම"},{"id":"297","no":297,"k":"最","word":"最初","wr":"さいしょ","r":"サイ / もっと・も","pos":"名詞/副詞","hint":"冃（手で頭巾をかぶる）＋又（手で一番上の物を掴み取る）","mean":"多くのものの中で一番上・トップ。「最新の介護技術」「最善を尽くす」。","si":"වඩාත්ම / පළමුව"},{"id":"298","no":298,"k":"標","word":"標準","wr":"ひょうじゅん","r":"ヒョウ","pos":"名詞","hint":"木（木材）＋票（目立つ布を掲げて目印にする）","mean":"遠くからでも見失わないための目印。「生活の標準的な手順」「目標設定」。","si":"ප්‍රමිතිය / ඉලක්කය"},{"id":"299","no":299,"k":"評","word":"評価","wr":"ひょうか","r":"ヒョウ","pos":"名詞/動詞","hint":"言（言葉）＋平（平らに公平に測る）","mean":"偏りなく公平に物事の良し悪しを判断する。「ケアプランの定期評価」。","si":"ඇගයීම / තක්සේරුව"},{"id":"300","no":300,"k":"選","word":"選択","wr":"せんたく","r":"セン / えら・ぶ","pos":"名詞/動詞","hint":"辶（道を行く）＋巽（二人が並び良い方を慎重に選ぶ）","mean":"多くの中から一番良いものをピックアップする。「本人の自己選択・自己決定」。","si":"තෝරාගැනීම"},{"id":"301","no":301,"k":"基","word":"基本","wr":"きほん","r":"キ / もと、もとい","pos":"名詞","hint":"其（四角い土台の木枠）＋土（土を突き固めた基礎）","mean":"建物を建てる一番下の頑丈な土台。「介護技術の基本」「基準を守る」。","si":"මූලික / පදනම"},{"id":"302","no":302,"k":"礎","word":"基礎","wr":"きそ","r":"ソ / いしずえ","pos":"名詞","hint":"石（石材）＋楚（柱の根元に据える大きな礎石）","mean":"柱の下に置いて全体を支える平らな大石。「医学の基礎知識」「礎」。","si":"පදනම / මුල්ගල"},{"id":"303","no":303,"k":"実","word":"実施","wr":"じっし","r":"ジツ / み、みの・る","pos":"名詞/動詞","hint":"宀（家）＋貫（家の中に財宝がぎっしり詰まる）","mean":"嘘や空想でなく中身がぎっしり本物。「ケアプランの実施」「実技試験」。","si":"ක්‍රියාත්මක කිරීම / සත්‍ය"},{"id":"304","no":304,"k":"成","word":"作成","wr":"さくせい","r":"セイ、ジョウ / な・る、な・す","pos":"名詞/動詞","hint":"戊（大きな刃物）＋丨（仕事を完成させる）","mean":"形を最後まで整えて作り上げる。「介護計画書の作成」「目標達成」。","si":"සෑදීම / සම්පූර්ණ කිරීම"},{"id":"305","no":305,"k":"結","word":"結果","wr":"けっか","r":"ケツ / むす・ぶ、ゆ・わえる","pos":"名詞/動詞","hint":"糸（糸を束ねる）＋吉（固く結んでほどけないようにする）","mean":"糸をしっかり結んで形を固定する。「健康診断の結果」「紐を結ぶ」。","si":"ප්‍රතිඵලය / ගැටගැසීම"},{"id":"306","no":306,"k":"果","word":"効果","wr":"こうか","r":"カ / は・たす、は・てる","pos":"名詞/動詞","hint":"木（樹木）の上に丸い果実が実っている形","mean":"努力の末に木の上に実ったもの。「リハビリの効果」「成果」。","si":"ප්‍රතිඵලය / ඵලය"},{"id":"307","no":307,"k":"全","word":"全体","wr":"ぜんたい","r":"ゼン / すべ・て","pos":"名詞/副詞","hint":"入（集める）＋玉（傷のない完全な宝石）","mean":"欠けた部分が一つもなく完全なまとまり。「全身状態の観察」「全介助」。","si":"සියලු / සම්පූර්ණ"},{"id":"308","no":308,"k":"個","word":"個別","wr":"こべつ","r":"コ","pos":"名詞/接頭語","hint":"亻（人）＋固（一つひとつ枠で区切られたもの）","mean":"全体から分かれた一人ひとり。「個別ケア」「プライバシーの個室」。","si":"තනි / පුද්ගලික"},{"id":"309","no":309,"k":"単","word":"単独","wr":"たんどく","r":"タン","pos":"名詞/副詞","hint":"干（一本の棒）から転じ、混ざり気のない一つ","mean":"余計なものがつかず一つだけ。「単独歩行の可否」「簡単な体操」。","si":"තනි / සරල"},{"id":"310","no":310,"k":"限","word":"限界","wr":"げんかい","r":"ゲン / かぎ・る","pos":"名詞/動詞","hint":"阝（土手）＋艮（立ち止まる目：ここまでの境界）","mean":"それ以上は超えられない枠。「自立支援の限界」「利用限度」。","si":"සීමාව / සීමා කිරීම"},{"id":"311","no":311,"k":"反","word":"反応","wr":"はんのう","r":"ハン、ホン / そ・る、かえ・す","pos":"名詞/動詞","hint":"厂（崖）＋又（崖を手でよじ登り手のひらを返す）","mean":"反対を向く／働きかけに対して跳ね返る。「瞳孔の対光反応」「反対意見」。","si":"ප්‍රතිචාරය / විරුද්ධ"},{"id":"312","no":312,"k":"非","word":"非常口","wr":"ひじょうぐち","r":"ヒ","pos":"名詞/接頭語","hint":"鳥の左右の羽が反対向きに開いて背く形","mean":"通常とは正反対で正しくない・特別。「非常事態の避難訓練」「非日常」。","si":"හදිසි / නොවන"},{"id":"313","no":313,"k":"共","word":"共通","wr":"きょうつう","r":"キョウ / とも","pos":"名詞/形容詞","hint":"両手で一つの器を持ち上げて一緒に捧げる形","mean":"複数の人が同じように持っている。「スタッフ間の共通認識」「共感」。","si":"පොදු / එකමුතු"},{"id":"314","no":314,"k":"得","word":"納得","wr":"なっとく","r":"トク / え・る","pos":"名詞/動詞","hint":"彳（道を行く）＋貝（お金を拾う）＋寸（手で手に入れる）","mean":"自分の手で価値あるものを手に入れる。「本人の納得と同意」「習得」。","si":"ලබා ගැනීම / එකඟ වීම"},{"id":"315","no":315,"k":"失","word":"失禁","wr":"しっきん","r":"シツ / うしな・う","pos":"名詞/動詞","hint":"手（手から大切な物がポロリと滑り落ちる形）","mean":"手元にあった大切なものを取り落とす。「尿失禁への適切なケア」「失語症」。","si":"නැතිවීම / පාලනය නැතිවීම"},{"id":"316","no":316,"k":"論","word":"結論","wr":"けつろん","r":"ロン","pos":"名詞/動詞","hint":"言（言葉）＋倫（秩序立てて並べる）","mean":"言葉を筋道立てて論理的に組み立てる。「議論を重ねる」「結論を出す」。","si":"තර්කය / නිගමනය"},{"id":"317","no":317,"k":"談","word":"面談","wr":"めんだん","r":"ダン","pos":"名詞/動詞","hint":"言（言葉）＋炎（火のように温かく語り合う）","mean":"向かい合って温かい言葉を交わす。「家族との入所前面談」「相談」。","si":"සාකච්ඡාව / කතාබහ"},{"id":"318","no":318,"k":"請","word":"請求","wr":"せいきゅう","r":"セイ、シン / こ・う","pos":"名詞/動詞","hint":"言（言葉）＋青（澄んだ心で神に願う）","mean":"正当な権利として相手に求める。「介護給付費の請求」「申請」。","si":"ඉල්ලීම / අය කිරීම"},{"id":"319","no":319,"k":"求","word":"要求","wr":"ようきゅう","r":"キュウ / もと・める","pos":"名詞/動詞","hint":"毛皮の服を両手でギュッと引き寄せて求める形","mean":"強く欲しがって手に入れようとする。「救いを求める」「求人情報」。","si":"ඉල්ලීම / සෙවීම"},{"id":"320","no":320,"k":"訴","word":"訴求","wr":"そきゅう","r":"ソ / うった・える","pos":"名詞/動詞","hint":"言（言葉）＋斥（手で指さして告発する）","mean":"苦痛や辛い気持ちを言葉で強く伝える。「痛みの訴え」「体調不良の訴え」。","si":"පැමිණිලි කිරීම / ප්‍රකාශ කිරීම"},{"id":"321","no":321,"k":"訳","word":"通訳","wr":"つうやく","r":"ヤク / わけ","pos":"名詞/動詞","hint":"言（言葉）＋尺（物差しで測って別の言葉に置き換える）","mean":"言葉の意味を測って言い換える・事情。「母国語の通訳」「言い訳」。","si":"පරිවර්තනය / තේරුම / හේතුව"},{"id":"322","no":322,"k":"説","word":"説明","wr":"せつめい","r":"セツ、ゼイ / と・く","pos":"名詞/動詞","hint":"言（言葉）＋兌（心を開いて喜び納得させる）","mean":"相手が納得できるように言葉で解き明かす。「重要事項説明書」「納得のいく説明」。","si":"පැහැදිලි කිරීම"},{"id":"323","no":323,"k":"訓","word":"訓練","wr":"くんれん","r":"クン","pos":"名詞/動詞","hint":"言（言葉）＋川（川の流れのように正しい筋道を教え導く）","mean":"手本に沿って繰り返し練習する。「機能訓練指導員」「火災避難訓練」。","si":"පුහුණුව"},{"id":"324","no":324,"k":"訪","word":"訪問","wr":"ほうもん","r":"ホウ / たず・ねる","pos":"名詞/動詞","hint":"言（言葉・挨拶）＋方（四方の遠い場所へ出向く）","mean":"挨拶を交わすためにその場所へ行く。「訪問介護（ホームヘルプ）」「面会訪問」。","si":"පැමිණීම / සංචාරය"},{"id":"325","no":325,"k":"問","word":"質問","wr":"しつもん","r":"モン / と・う、と・い","pos":"名詞/動詞","hint":"門（家の扉を開けて）＋口（口で人に尋ねる）","mean":"扉を開けて相手にわからないことを尋ねる。「問診票」「疑問点」。","si":"ප්‍රශ්නය / විමසීම"},{"id":"326","no":326,"k":"答","word":"回答","wr":"かいとう","r":"トウ / こた・える","pos":"名詞/動詞","hint":"竹（竹の割り符）＋合（ぴったり合わせて返事をする）","mean":"問いに対してぴったり合う返事をする。「利用者の問いに答える」「応答」。","si":"පිළිතුර"},{"id":"327","no":327,"k":"賛","word":"賛成","wr":"さんせい","r":"サン","pos":"名詞/動詞","hint":"兟（前へ進む）＋貝（お金を差し出して応援する）","mean":"相手の考えに同意して後押しする。「家族の賛成を得る」「賛同」。","si":"එකඟතාව / පක්ෂව"},{"id":"328","no":328,"k":"否","word":"賛否","wr":"さんぴ","r":"ヒ / いな","pos":"名詞/副詞","hint":"不（鳥が天に飛び立って戻らない）＋口（口で断る）","mean":"そうではないと口で否定する。「可否の判断」「拒絶や拒否への対応」。","si":"ප්‍රතික්ෂේපය / නැත"},{"id":"329","no":329,"k":"承","word":"承諾","wr":"しょうだく","r":"ショウ / うけたまわ・る","pos":"名詞/動詞","hint":"両手を捧げて目上の人の命令を謹んで受け止める形","mean":"相手の申し出を謹んで引き受ける。「指示を了承する」「承知しました」。","si":"පිළිගැනීම / එකඟ වීම"},{"id":"330","no":330,"k":"諾","word":"承諾","wr":"しょうだく","r":"ダク","pos":"名詞","hint":"言（言葉）＋若（しなやかに素直に受け入れる）","mean":"相手の言う通りに素直に「はい」と答える。「インフォームドコンセント（説明と同意承諾）」。","si":"එකඟතාව / අවසරය"},{"id":"331","no":331,"k":"交","word":"交代","wr":"こうたい","r":"コウ / まじ・わる、か・わす","pos":"名詞/動詞","hint":"人が足を組んで交差させている形","mean":"二つのものが互いに行き交う。「日勤と夜勤の交代」「言葉を交わす」。","si":"මාරුව / හුවමාරුව"},{"id":"332","no":332,"k":"演","word":"演習","wr":"えんしゅう","r":"エン","pos":"名詞/動詞","hint":"氵（水が長く流れる）＋寅（矢をまっすぐ伸ばす）","mean":"技術や知識を人前で実演して広げる。「実技演習」「講演会」。","si":"පුහුණුව / රඟදැක්වීම"},{"id":"333","no":333,"k":"講","word":"講習","wr":"こうしゅう","r":"コウ","pos":"名詞","hint":"言（言葉）＋冓（木を組むように話を論理的に組み立てる）","mean":"筋道を立てて大勢の人に教え話す。「初任者研修の講義」「救命講習」。","si":"දේශනය / පාඩම"},{"id":"334","no":334,"k":"述","word":"記述","wr":"きじゅつ","r":"ジュツ / の・べる","pos":"名詞/動詞","hint":"辶（道を行く）＋朮（モチキビの穂：筋道に沿って語る）","mean":"順序に沿って言葉で詳しく伝える。「介護記録に事実を記述する」。","si":"ප්‍රකාශ කිරීම / ලිවීම"},{"id":"335","no":335,"k":"伝","word":"伝達","wr":"でんたつ","r":"デン / つた・わる、つた・える","pos":"名詞/動詞","hint":"亻（人）＋専（糸巻きを手渡すように人を介して渡す）","mean":"手から手へ情報を次の人へ届ける。「申し送りの伝達事項」「伝統」。","si":"දැනුම් දීම / පැවසීම"},{"id":"336","no":336,"k":"叫","word":"絶叫","wr":"ぜっきょう","r":"キョウ / さけ・ぶ","pos":"名詞/動詞","hint":"口（くち）＋丩（からまる声を張り上げる）","mean":"大きな声を張り上げて助けを呼ぶ。「大声で叫ぶ」「助けを叫ぶ」。","si":"කෑගැසීම"},{"id":"337","no":337,"k":"示","word":"指示","wr":"しじ","r":"ジ、シ / しめ・す","pos":"名詞/動詞","hint":"神へのいけにえを乗せる祭壇の形（神の意志をはっきり見せる）","mean":"人に見えるように指し示す。「医師の指示書」「掲示板」。","si":"පෙන්වීම / උපදෙස"},{"id":"338","no":338,"k":"号","word":"合図","wr":"あいず","r":"ゴウ","pos":"名詞","hint":"口（くち）＋丂（息を詰まらせて大声を出す）","mean":"名前や記号をつけて呼び分ける。「部屋番号」「ナースコールの信号」。","si":"අංකය / සංඥාව"},{"id":"339","no":339,"k":"令","word":"命令","wr":"めいれい","r":"レイ","pos":"名詞/動詞","hint":"亼（集める）＋卩（ひざまずく人に神のお告げを言い渡す）","mean":"目上の人がルールとして言いつける。「緊急命令」「法令遵守（コンプライアンス）」。","si":"නියෝගය / නීතිය"},{"id":"340","no":340,"k":"招","word":"招待","wr":"しょうたい","r":"ショウ / まね・く","pos":"名詞/動詞","hint":"扌（手）＋召（手招きして呼ぶ）","mean":"手で合図してこちらへ来させる。「夏祭りに家族を招く」「事故を招く」。","si":"ආරාධනා කරනවා / කැඳවනවා"},{"id":"341","no":341,"k":"命","word":"生命","wr":"せいめい","r":"メイ、ミョウ / いのち","pos":"名詞","hint":"亼（集める）＋口＋卩（天から授かった大切な命）","mean":"天から与えられた尊い命。「尊厳ある生命の尊重」「延命治療」。","si":"ජීවිතය / පණ"},{"id":"342","no":342,"k":"責","word":"責任","wr":"せきにん","r":"セキ / せ・める","pos":"名詞/動詞","hint":"朿（トゲで刺す）＋貝（お金を返済するよう強く迫る）","mean":"果たさなければならない義務・責任。「安全確保の責任」「人を責めない」。","si":"වගකීම / දොස් පැවරීම"},{"id":"343","no":343,"k":"抗","word":"抗体","wr":"こうたい","r":"コウ","pos":"名詞/動詞","hint":"扌（手）＋亢（首を高く上げて抵抗する）","mean":"屈することなく押し返す。「感染症に対する抗体」「抗生剤の服用」。","si":"ප්‍රතිරෝධය / ප්‍රතිදේහය"},{"id":"344","no":344,"k":"提","word":"提出","wr":"ていしゅつ","r":"テイ / さ・げる","pos":"名詞/動詞","hint":"扌（手）＋是（まっすぐ前に差し出す）","mean":"手に持って相手の前に差し出す。「報告書を提出する」「提案」。","si":"ඉදිරිපත් කිරීම"},{"id":"345","no":345,"k":"路","word":"通路","wr":"つうろ","r":"ロ / じ、みち","pos":"名詞","hint":"足（あし）＋各（多くの人が行き交う道）","mean":"人が足で行き交う道筋。「廊下の通路の安全確保」「避難経路」。","si":"මාර්ගය / මාවත"},{"id":"346","no":346,"k":"航","word":"航空","wr":"こうくう","r":"コウ","pos":"名詞","hint":"舟（ふね）＋亢（首を上げてまっすぐ進む船）","mean":"海や空をまっすぐ渡り進む。「航空便」「就航」。","si":"ගුවන් / නාවික ගමන්"},{"id":"347","no":347,"k":"線","word":"配線","wr":"はいせん","r":"セン","pos":"名詞","hint":"糸（細い糸）＋泉（水が細くまっすぐ湧き出る筋道）","mean":"糸のように細くまっすぐ伸びる筋。「点滴チューブのライン（線）」「目線」。","si":"රේඛාව / වයරය"},{"id":"348","no":348,"k":"輪","word":"車輪","wr":"しゃりん","r":"リン / わ","pos":"名詞","hint":"車（荷車）＋侖（丸くきれいに束ねた竹の札）","mean":"くるくる回る丸い輪。「車椅子の車輪」「三輪車」「輪投げレク」。","si":"රෝදය / වළල්ල"},{"id":"349","no":349,"k":"駐","word":"駐車","wr":"ちゅうしゃ","r":"チュウ","pos":"名詞/動詞","hint":"馬（馬を柱に繋いで留める）＋主（じっと留まる）","mean":"乗り物を一定の場所に留めておく。「送迎車の駐車場」「駐留」。","si":"වාහන නැවැත්වීම"},{"id":"350","no":350,"k":"停","word":"停止","wr":"ていし","r":"テイ / と・まる、と・める","pos":"名詞/動詞","hint":"亻（人）＋亭（屋根のある東屋で休憩する）","mean":"動いていたものがピタッと止まる。「心肺停止（CPA）」「バスの停留所」。","si":"නැවතීම / නතර කිරීම"},{"id":"351","no":351,"k":"波","word":"脳波","wr":"のうは","r":"ハ / なみ","pos":"名詞","hint":"氵（水）＋皮（表面に寄せる薄いさざ波）","mean":"水面に寄せては返すさざ波。「脳波検査」「電波」「寒波」。","si":"රළ / තරංගය"},{"id":"352","no":352,"k":"泉","word":"温泉","wr":"おんせん","r":"セン / いずみ","pos":"名詞","hint":"白（澄んだ水）＋水（清らかな水が湧き出る穴）","mean":"地中から温かい清らかな水が湧き出る。「温泉旅行レク」「源泉」。","si":"උල්පත / ස්වාභාවික උණුදිය උල්පත"},{"id":"353","no":353,"k":"港","word":"空港","wr":"くうこう","r":"コウ / みなと","pos":"名詞","hint":"氵（水）＋巷（水路が交差して船が集まる場所）","mean":"船や飛行機が集まる発着場。「中部国際空港」「港町」。","si":"වරාය / ගුවන් තොටුපළ"},{"id":"354","no":354,"k":"島","word":"半島","wr":"はんとう","r":"トウ / しま","pos":"名詞","hint":"鳥（海鳥が羽を休める海上の小山）＋山","mean":"海の上に浮かぶ小山。「離島医療」「島国」。","si":"දූපත"},{"id":"355","no":355,"k":"岸","word":"海岸","wr":"かいがん","r":"ガン / きし","pos":"名詞","hint":"山＋厂＋干（水に切り立った崖のふち）","mean":"水と陸地が接する境目の崖。「対岸」「海岸沿いの散歩」。","si":"වෙරළ / ඉවුර"},{"id":"356","no":356,"k":"池","word":"電池","wr":"でんち","r":"チ / いけ","pos":"名詞","hint":"氵（水）＋也（水が丸く溜まる器）","mean":"水を人工的にせき止めて溜めた場所。「センサーマットの乾電池」「池」。","si":"පොකුණ / බැටරිය"},{"id":"357","no":357,"k":"坂","word":"坂道","wr":"さかみち","r":"ハン / さか","pos":"名詞","hint":"土（土壌）＋反（斜めに傾いた土手）","mean":"地面が斜めに傾いている道。「坂道の車椅子介助（下りは後ろ向き）」。","si":"බෑවුම / කන්ද"},{"id":"358","no":358,"k":"窓","word":"窓口","wr":"まどぐち","r":"ソウ / まど","pos":"名詞","hint":"穴（あな）＋厶＋心（屋根に開けた換気と採光の小窓）","mean":"光や風を通す壁の開口部。「換気のための窓開け」「相談窓口」。","si":"ජනේලය / කවුළුව"},{"id":"359","no":359,"k":"庭","word":"中庭","wr":"なかにわ","r":"テイ / にわ","pos":"名詞","hint":"广（家）＋廷（平らに整えられた神聖な場所）","mean":"家の敷地内の平らな広場。「施設の中庭での日光浴」「家庭環境」。","si":"වත්ත / මිදුල"},{"id":"360","no":360,"k":"戸","word":"戸口","wr":"とぐち","r":"コ / と","pos":"名詞","hint":"片開きの木の扉の形","mean":"部屋や建物の出入口の扉。「雨戸を閉める」「網戸」「戸惑う」。","si":"දොර / දොරටුව"},{"id":"361","no":361,"k":"街","word":"市街","wr":"しがい","r":"ガイ、カイ / まち","pos":"名詞","hint":"行（四方に通じる大通り）＋圭（土で整備された道）","mean":"大通りに沿って店や家が立ち並ぶ町。「街頭案内」「商店街」。","si":"වීදිය / නගරය"},{"id":"362","no":362,"k":"郷","word":"故郷","wr":"こきょう","r":"キョウ、ゴウ","pos":"名詞","hint":"二人の人が向かい合ってごちそうを食べる村の形","mean":"生まれ育った温かい村・ふるさと。「故郷の歌を歌う」「郷土料理」。","si":"ගම / උපන් බිම"},{"id":"363","no":363,"k":"橋","word":"歩道橋","wr":"ほどうきょう","r":"キョウ / はし","pos":"名詞","hint":"木（木材）＋喬（高く弓なりに反り立つ）","mean":"川や道路を越えるために高く架けた木。「心と心を繋ぐ架け橋」「鉄橋」。","si":"පාලම"},{"id":"364","no":364,"k":"柱","word":"電柱","wr":"でんちゅう","r":"チュウ / はしら","pos":"名詞","hint":"木（木材）＋主（じっと垂直に立って支える）","mean":"建物を垂直に支える頑丈な木。「大黒柱」「施設の支柱に衝突防止パッド」。","si":"කුළුණ / කණුව"},{"id":"365","no":365,"k":"壁","word":"壁面","wr":"へきめん","r":"ヘキ / かべ","pos":"名詞","hint":"辟（平らに切りそろえる）＋土（土を塗り固めた平らな壁）","mean":"部屋を区切る垂直の仕切り。「壁の手すりにつかまる」「心の壁を取り払う」。","si":"බිත්තිය"},{"id":"366","no":366,"k":"床","word":"起床","wr":"きしょう","r":"ショウ / とこ、ゆか","pos":"名詞","hint":"广（家）＋木（家の中に敷いた平らな木の板）","mean":"寝るためのベッド／部屋の地面の板。「床（ゆか）の濡れを拭く」「病床」。","si":"ඇඳ / බිම / පොළොව"},{"id":"367","no":367,"k":"角","word":"角膜","wr":"かくまく","r":"カク / つの、かど","pos":"名詞","hint":"動物の鋭くとがったツノの形","mean":"とがった端っこ／動物のツノ。「廊下の曲がり角の衝突注意」「角度」。","si":"අඟ / කොන / මුල්ල"},{"id":"368","no":368,"k":"陸","word":"着陸","wr":"ちゃくりく","r":"リク / おか","pos":"名詞","hint":"阝（盛り上がった土）＋坴（土が何重にも重なる平地）","mean":"水のない平らで広い地面。「陸上歩行訓練」「大陸」。","si":"ගොඩබිම"},{"id":"369","no":369,"k":"倉","word":"倉庫","wr":"そうこ","r":"ソウ / くら","pos":"名詞","hint":"食＋口（穀物を大切にしまい込む蔵）","mean":"荷物や食料を安全に保管する建物。「車椅子保管倉庫」「食糧倉」。","si":"ගබඩාව"},{"id":"370","no":370,"k":"降","word":"下降","wr":"かこう","r":"コウ / お・りる、ふ・る","pos":"名詞/動詞","hint":"阝（階段）＋夅（足が下へ向かって降りる）","mean":"高い所から低い所へ下りる。「送迎車から降りる介助」「血圧の下降」。","si":"බැසීම / බැසයනවා"}]</script>
+<script>
+(function(){
+'use strict';
+
+var KEY = 'kanjicho-n3-v1';
+var SEED = JSON.parse(document.getElementById('seed').textContent);
+var POSKEY = {verb:'動詞', noun:'名詞', adj:'形容詞', adv:'副詞'};
+var POSLIST = [['all','全部'],['verb','動詞'],['noun','名詞'],['adj','形容詞'],['adv','副詞']];
+var SCOPELIST = [['all','すべて'],['todo','未習・まだ'],['known','覚えた'],['miss','間違えた語']];
+var QN = 10;
+
+/* ---------- storage ---------- */
+var P = {status:{}, miss:{}, stats:{n:0,c:0}, added:[], set:{pos:'all', scope:'all', order:'seq', qmode:'reading', last:''}};
+var storeOk = true;
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){
+    var d = JSON.parse(raw);
+    if(d && typeof d === 'object'){
+      P.status = d.status || {};
+      P.miss = d.miss || {};
+      P.stats = d.stats || {n:0, c:0};
+      P.added = Array.isArray(d.added) ? d.added : [];
+      var s0 = d.set || {};
+      for(var key in P.set){ if(typeof s0[key] === 'string') P.set[key] = s0[key]; }
+    }
+  }
+}catch(e){ storeOk = false; }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(P)); }
+  catch(e){ if(storeOk){ storeOk = false; toast('ブラウザに保存できません。'); } }
+}
+
+/* ---------- helpers ---------- */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var tt;
+function toast(m){ var el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove('show'); }, 2600); }
+function parseR(r){
+  var on = [], kun = [];
+  String(r || '').split('/').forEach(function(p){
+    p.split(/[、,]/).forEach(function(t){
+      t = t.trim().replace(/[….]+$/, '');
+      if(!t) return;
+      if(/^[゠-ヿ]/.test(t)) on.push(t); else kun.push(t);
+    });
+  });
+  return {on:on, kun:kun};
+}
+function prep(it){
+  var r = parseR(it.r);
+  it.on = r.on; it.kun = r.kun;
+  it.wrs = it.wr ? it.wr.split('/').map(function(s){ return s.trim(); }).filter(Boolean) : [];
+  it.segs = String(it.si || '').split('/').map(function(s){ return s.trim(); }).filter(Boolean);
+  it.pos = it.pos || '';
+  return it;
+}
+var items = [], byId = {};
+function rebuildItems(){
+  items = SEED.concat(P.added).map(function(o){ return prep(Object.assign({}, o)); });
+  byId = {};
+  items.forEach(function(it){ byId[it.id] = it; });
+}
+function stat(id){ return P.status[id] || ''; }
+function counts(list){
+  var k = 0, a = 0;
+  list.forEach(function(it){ var s = stat(it.id); if(s === 'k') k++; else if(s === 'a') a++; });
+  return {k:k, a:a, n:list.length};
+}
+function matches(it){
+  var p = P.set.pos;
+  if(p !== 'all' && it.pos.indexOf(POSKEY[p]) < 0) return false;
+  var sc = P.set.scope, s = stat(it.id);
+  if(sc === 'todo') return s !== 'k';
+  if(sc === 'known') return s === 'k';
+  if(sc === 'miss') return !!P.miss[it.id];
+  return true;
+}
+
+/* ---------- state ---------- */
+var S = {view:'study', deck:[], idx:0, revealed:false, quiz:null, confirm:null, addText:'', addMsg:null, dirty:false};
+
+function rebuildDeck(startId){
+  var list = items.filter(matches);
+  if(P.set.order === 'rand') shuffle(list);
+  S.deck = list.map(function(it){ return it.id; });
+  var want = startId || (P.set.order === 'seq' ? P.set.last : '');
+  var ix = want ? S.deck.indexOf(want) : -1;
+  S.idx = ix >= 0 ? ix : 0;
+  S.revealed = false;
+  S.dirty = false;
+}
+function setIdx(n){
+  S.idx = n; S.revealed = false;
+  var id = S.deck[n];
+  if(id && P.set.order === 'seq'){ P.set.last = id; save(); }
+}
+
+/* ---------- shared view parts ---------- */
+function readChips(it){
+  var h = '';
+  if(it.on.length) h += '<span class="rd"><b>音</b>' + esc(it.on.join('、')) + '</span>';
+  if(it.kun.length) h += '<span class="rd"><b>訓</b>' + esc(it.kun.join('、')) + '</span>';
+  return h;
+}
+function wordRuby(it){
+  return it.wrs.length ? '<ruby>' + esc(it.word) + '<rt>' + esc(it.wrs.join(' / ')) + '</rt></ruby>' : esc(it.word);
+}
+function frow(label, val){ return val ? '<div><dt>' + label + '</dt><dd>' + esc(val) + '</dd></div>' : ''; }
+function factRows(it, core){
+  var h = '';
+  if(core){
+    h += '<div><dt>漢字・熟語</dt><dd class="core"><span class="kz2" lang="ja">' + esc(it.k) + '</span><span class="word" lang="ja">' + wordRuby(it) + '</span></dd></div>';
+    if(it.on.length || it.kun.length) h += '<div><dt>読み方</dt><dd class="rds">' + readChips(it) + '</dd></div>';
+  }
+  h += frow('分類', it.pos) + frow('成り立ち', it.hint) + frow('意味', it.mean);
+  if(it.si) h += '<div><dt>シンハラ語</dt><dd class="si" lang="si">' + esc(it.si) + '</dd></div>';
+  return h;
+}
+function filterBar(showOrder){
+  var h = '<div class="filters"><div class="chips" role="group" aria-label="品詞で絞り込み">';
+  POSLIST.forEach(function(p){
+    h += '<button type="button" class="chip" data-act="pos" data-v="' + p[0] + '" aria-pressed="' + (P.set.pos === p[0]) + '">' + p[1] + '</button>';
+  });
+  h += '</div><div class="selrow"><div class="sel"><label for="scope">範囲</label><select id="scope" data-act="scope">';
+  SCOPELIST.forEach(function(s){ h += '<option value="' + s[0] + '"' + (P.set.scope === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; });
+  h += '</select></div>';
+  if(showOrder){
+    h += '<div class="sel"><label for="order">順番</label><select id="order" data-act="order">' +
+      '<option value="seq"' + (P.set.order === 'seq' ? ' selected' : '') + '>番号順</option>' +
+      '<option value="rand"' + (P.set.order === 'rand' ? ' selected' : '') + '>ランダム</option></select></div>';
+  }
+  h += '<span class="matchn">' + items.filter(matches).length + '字</span></div></div>';
+  return h;
+}
+
+/* ---------- study ---------- */
+function viewStudy(){
+  var h = filterBar(true);
+  if(!S.deck.length){
+    return h + '<section class="card empty"><p>この条件に合う漢字はありません。</p><button type="button" class="btn" data-act="clear-filter">条件をもどす</button></section>';
+  }
+  if(S.idx >= S.deck.length){
+    var c = counts(S.deck.map(function(id){ return byId[id]; }).filter(Boolean));
+    return h + '<section class="card done"><h2 class="h2">ここまでです</h2><p>' + S.deck.length + '字を見ました。覚えた ' + c.k + '字、まだ ' + c.a + '字。</p>' +
+      '<div class="row"><button type="button" class="btn primary" data-act="restart">最初からもう一度</button><button type="button" class="btn" data-act="review">未習・まだだけ復習</button></div></section>';
+  }
+  var it = byId[S.deck[S.idx]];
+  if(!it){ rebuildDeck(); return viewStudy(); }
+  var st = stat(it.id), open = S.revealed;
+  var badge = st === 'k' ? '<span class="badge ok">覚えた</span>' : st === 'a' ? '<span class="badge warn">まだ</span>' : '<span class="badge">未学習</span>';
+  h += '<section class="card"><div class="card-top"><span>' + (S.idx + 1) + ' / ' + S.deck.length + '　No.' + it.no + '</span>' + badge + '</div>' +
+    '<button type="button" class="face' + (open ? ' is-open' : '') + '" id="flip" data-act="flip" aria-expanded="' + open + '">' +
+      '<span class="tiji ' + (open ? 'sm' : 'lg') + '"><span class="kz" lang="ja">' + esc(it.k) + '</span></span>' +
+      (open ? '<span class="info"><span class="word" lang="ja">' + wordRuby(it) + '</span><span class="rds">' + readChips(it) + '</span></span>'
+            : '<span class="tap">タップして意味を見る</span>') +
+    '</button>' +
+    (open ? '<dl class="facts">' + factRows(it, false) + '</dl>' : '') +
+    '</section>' +
+    '<div class="pager"><button type="button" class="btn ghost" data-act="prev"' + (S.idx === 0 ? ' disabled' : '') + '>← 前へ</button>' +
+    '<button type="button" class="btn ghost" data-act="next">次へ →</button></div>' +
+    '<div class="actions"><button type="button" class="btn again" data-act="again">まだ</button><button type="button" class="btn known" data-act="known">覚えた</button></div>';
+  return h;
+}
+function mark(st){
+  var id = S.deck[S.idx]; if(!id) return;
+  P.status[id] = st; save();
+  setIdx(S.idx + 1);
+  render(S.idx < S.deck.length ? '#flip' : null);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- quiz ---------- */
+function lenGap(a, b){ return Math.abs(a.length - b.length); }
+function makeQ(it, mode){
+  var correct, cands, pickText;
+  if(mode === 'reading'){
+    correct = it.wrs[0];
+    cands = items.filter(function(c){ return c.wrs.length && c.word !== it.word && it.wrs.indexOf(c.wrs[0]) < 0; });
+    pickText = function(c){ return c.wrs[0]; };
+  }else{
+    correct = it.si;
+    cands = items.filter(function(c){
+      if(!c.si || c.word === it.word) return false;
+      return !c.segs.some(function(s){ return it.segs.indexOf(s) >= 0; });
+    });
+    pickText = function(c){ return c.si; };
+  }
+  shuffle(cands);
+  cands.sort(function(x, y){ return lenGap(pickText(x), correct) - lenGap(pickText(y), correct); });
+  var top = shuffle(cands.slice(0, 16)), seen = {}, ch = [];
+  seen[correct] = true;
+  top.forEach(function(c){
+    var t = pickText(c);
+    if(ch.length < 4 && !seen[t]){ seen[t] = true; ch.push({t:t, c:false}); }
+  });
+  if(ch.length < 4) return null;
+  ch.push({t:correct, c:true});
+  return {id:it.id, choices:shuffle(ch)};
+}
+function quizPool(){
+  var mode = P.set.qmode;
+  return items.filter(matches).filter(function(it){ return mode === 'reading' ? it.wrs.length : it.si; });
+}
+function buildQuiz(){
+  var mode = P.set.qmode;
+  var pool = shuffle(quizPool()).slice(0, QN);
+  var qs = pool.map(function(it){ return makeQ(it, mode); }).filter(Boolean);
+  S.quiz = {mode:mode, qs:qs, i:0, pick:null, score:0, wrong:[], done:false};
+}
+function viewQuiz(){
+  var q = S.quiz;
+  if(!q) return quizStart();
+  if(q.done) return quizResult();
+  return quizQuestion();
+}
+function quizStart(){
+  var mode = P.set.qmode, n = quizPool().length;
+  var h = filterBar(false) + '<section class="card"><h2 class="h2">5択クイズ</h2>' +
+    '<div class="seg" role="group" aria-label="問題のしゅるい">' +
+    '<button type="button" class="chip" data-act="qmode" data-v="reading" aria-pressed="' + (mode === 'reading') + '">読み方</button>' +
+    '<button type="button" class="chip" data-act="qmode" data-v="meaning" aria-pressed="' + (mode === 'meaning') + '">意味（シンハラ語）</button></div>' +
+    '<p class="lead">' + (mode === 'reading' ? '言葉の読み方を、5つの中から選びます。' : '言葉の意味を、シンハラ語の5つの中から選びます。') +
+    '答えたあとに、くわしい説明が出ます。1回' + QN + '問です。</p>';
+  if(n === 0) h += '<p class="msg warn">この条件では出題できる言葉がありません。範囲や品詞を変えてください。</p>';
+  h += '<button type="button" class="btn primary" data-act="qstart"' + (n === 0 ? ' disabled' : '') + '>クイズを始める（条件に合う ' + n + ' 語）</button></section>';
+  return h;
+}
+function quizQuestion(){
+  var q = S.quiz, cur = q.qs[q.i], it = byId[cur.id], answered = q.pick !== null;
+  var ok = answered && cur.choices[q.pick].c;
+  var correctText = '';
+  cur.choices.forEach(function(c){ if(c.c) correctText = c.t; });
+  var h = '<div class="qhead"><span>' + (q.i + 1) + ' / ' + q.qs.length + '</span>' +
+    '<div class="thin" role="presentation"><i style="width:' + Math.round(q.i / q.qs.length * 100) + '%;background:var(--accent)"></i></div>' +
+    '<span>正解 ' + q.score + '</span></div>' +
+    '<section class="card"><p class="prompt">' + (q.mode === 'reading' ? 'この言葉の読み方は？' : 'この言葉の意味は？（シンハラ語）') + '</p>' +
+    '<div class="qword" lang="ja">' + (q.mode === 'reading' ? esc(it.word) : wordRuby(it)) + '</div><ul class="choices">';
+  cur.choices.forEach(function(c, i){
+    var cls = 'choice', mk = '';
+    if(answered){
+      if(c.c){ cls += ' is-correct'; mk = '<span class="mark">✓ 正解</span>'; }
+      else if(i === q.pick){ cls += ' is-wrong'; mk = '<span class="mark">✕ あなたの答え</span>'; }
+    }
+    h += '<li><button type="button" class="' + cls + '" data-act="qchoice" data-i="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+      '<span class="n">' + (i + 1) + '</span><span class="t' + (q.mode === 'meaning' ? ' si" lang="si"' : '" lang="ja"') + '>' + esc(c.t) + '</span>' + mk + '</button></li>';
+  });
+  h += '</ul></section>';
+  if(answered){
+    h += '<section class="card fb ' + (ok ? 'ok' : 'bad') + '"><h3>' + (ok ? '正解です' : 'ちがいます') + '</h3>' +
+      (ok ? '' : '<p>正しい答え：<b>' + esc(correctText) + '</b></p>') +
+      '<dl class="facts">' + factRows(it, true) + '</dl></section>' +
+      '<div class="actions one"><button type="button" class="btn primary" id="qnext" data-act="qnext">' + (q.i + 1 >= q.qs.length ? '結果を見る' : '次へ') + '</button></div>';
+  }
+  return h;
+}
+function answer(i){
+  var q = S.quiz; if(!q || q.done || q.pick !== null) return;
+  var cur = q.qs[q.i]; if(!cur.choices[i]) return;
+  q.pick = i;
+  var ok = cur.choices[i].c;
+  P.stats.n++;
+  if(ok){ P.stats.c++; q.score++; delete P.miss[cur.id]; }
+  else{ P.miss[cur.id] = 1; q.wrong.push(cur.id); }
+  S.dirty = true; save();
+  render('#qnext');
+}
+function quizResult(){
+  var q = S.quiz, total = q.qs.length;
+  var h = '<section class="card"><h2 class="h2">結果</h2><p class="score">' + q.score + '<small> / ' + total + '</small></p>' +
+    '<p class="lead" style="text-align:center">' + (q.score === total ? 'ぜんぶ正解です。すばらしい！' : q.score >= total * 0.7 ? 'よくできました。' : 'まちがえた言葉をもう一度見てみましょう。') + '</p>';
+  if(q.wrong.length){
+    h += '<h3 class="h2">まちがえた言葉</h3><ul class="wl">';
+    q.wrong.forEach(function(id){
+      var it = byId[id]; if(!it) return;
+      h += '<li><span class="w" lang="ja">' + wordRuby(it) + '</span><span class="si" lang="si">' + esc(it.si) + '</span></li>';
+    });
+    h += '</ul>';
+  }
+  h += '<div class="row"><button type="button" class="btn primary" data-act="qstart">もう一度</button>' +
+    (Object.keys(P.miss).some(function(id){ return byId[id]; }) ? '<button type="button" class="btn" data-act="qmiss">間違えた語だけ出題</button>' : '') +
+    '<button type="button" class="btn ghost" data-act="qback">条件を変える</button></div></section>';
+  return h;
+}
+
+/* ---------- add (CSV) ---------- */
+var TEMPLATE = '漢字,代表熟語,読み方（音・訓）,分類,成り立ち,意味,シンハラ語\n腰,腰痛（ようつう）,ヨウ / こし,名詞,月（肉体）＋要（くびれ）,体の中ほどにある腰の部分。,ඉණ';
+function parseDelim(text, d){
+  var rows = [], row = [], f = '', q = false, i, c;
+  text = text.replace(/^﻿/, '');
+  for(i = 0; i < text.length; i++){
+    c = text.charAt(i);
+    if(q){
+      if(c === '"'){ if(text.charAt(i + 1) === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    }else if(c === '"' && f === ''){ q = true; }
+    else if(c === d){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && text.charAt(i + 1) === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    }else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function importCsv(text){
+  var lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(!lines.length) return {type:'warn', text:'貼り付ける内容がありません。', errs:[]};
+  var delim = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
+  var rows = parseDelim(text, delim).filter(function(r){ return r.some(function(c){ return c.trim(); }); });
+  var added = 0, dup = 0, errs = [];
+  var nextNo = items.reduce(function(m, it){ return Math.max(m, it.no || 0); }, 0) + 1;
+  var stamp = Date.now().toString(36);
+  rows.forEach(function(r, ix){
+    r = r.map(function(c){ return c.trim(); });
+    if(ix === 0 && (r[0] === '漢字' || r[1] === '漢字' || r[0] === 'No.')) return;
+    if(/^\d+$/.test(r[0]) && r.length >= 3) r = r.slice(1);
+    var k = r[0], w = r[1] || '';
+    if(!k || !w){ errs.push((ix + 1) + '行目：漢字と代表熟語が必要です。'); return; }
+    if(Array.from(k).length > 4){ errs.push((ix + 1) + '行目：漢字の列が長すぎます（' + k.slice(0, 8) + '）。列の順番を確認してください。'); return; }
+    var m = w.match(/^(.*?)[（(](.*?)[）)]\s*$/);
+    var word = m ? m[1] : w, wr = m ? m[2] : '';
+    var exists = items.some(function(it){ return it.k === k && it.word === word; });
+    if(exists){ dup++; return; }
+    var item = {id:'u' + stamp + '-' + ix, no:nextNo++, k:k, word:word, wr:wr, r:r[2] || '', pos:r[3] || '', hint:r[4] || '', mean:r[5] || '', si:r[6] || ''};
+    P.added.push(item);
+    items.push(prep(Object.assign({}, item)));
+    byId[item.id] = items[items.length - 1];
+    added++;
+  });
+  if(added){ save(); S.dirty = true; }
+  var parts = [];
+  if(added) parts.push(added + '字を追加しました');
+  if(dup) parts.push(dup + '字は同じ漢字・熟語がすでにあるため、とばしました');
+  if(errs.length) parts.push(errs.length + '行は追加できませんでした');
+  return {type: added ? 'ok' : 'warn', text: parts.join('。') + '。', errs: errs.slice(0, 6)};
+}
+function viewAdd(){
+  var n = P.added.length;
+  var h = '<section class="card"><h2 class="h2">漢字を追加</h2>' +
+    '<p class="lead">CSVを貼り付けて「追加する」を押すと、漢字が増えます。スプレッドシートからコピーした表もそのまま貼れます。</p>' +
+    '<p class="lead">列の順番：漢字、代表熟語（読み）、読み方（音・訓）、分類、成り立ち、意味、シンハラ語。先頭に番号の列や、1行目に見出しがあっても大丈夫です。</p>' +
+    '<div class="tpl" tabindex="0" aria-label="貼り付け例"><pre id="tpl" lang="ja">' + esc(TEMPLATE) + '</pre></div>' +
+    '<div class="row"><button type="button" class="btn" data-act="copytpl">例をコピー</button></div>' +
+    '<label class="fl" for="csv">ここに貼り付け</label>' +
+    '<textarea id="csv" spellcheck="false" placeholder="漢字,代表熟語,読み方（音・訓）,分類,成り立ち,意味,シンハラ語">' + esc(S.addText) + '</textarea>' +
+    '<div class="row"><button type="button" class="btn primary" data-act="import">追加する</button><button type="button" class="btn ghost" data-act="clearcsv">貼り付けを消す</button></div>';
+  if(S.addMsg){
+    h += '<div class="msg ' + S.addMsg.type + '" role="status"><span>' + esc(S.addMsg.text) + '</span>';
+    if(S.addMsg.errs.length) h += '<ul>' + S.addMsg.errs.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
+    h += '</div>';
+  }
+  h += '</section><section class="card"><h2 class="h2">追加した漢字（' + n + '字）</h2>';
+  if(!n){ h += '<p class="lead">まだありません。追加した漢字は、学習・クイズ・進捗に入ります。</p>'; }
+  else{
+    h += '<div class="added" lang="ja">' + P.added.map(function(it){ return '<span>' + esc(it.k) + '</span>'; }).join('') + '</div>';
+    if(S.confirm === 'deladded'){
+      h += '<div class="msg warn"><p>追加した ' + n + '字と、その記録を削除します。元に戻せません。</p><div class="row" style="margin-top:10px"><button type="button" class="btn danger" data-act="deladded-yes">削除する</button><button type="button" class="btn" data-act="cancel">やめる</button></div></div>';
+    }else{
+      h += '<div class="row"><button type="button" class="btn danger" data-act="deladded">追加した漢字をすべて削除</button></div>';
+    }
+  }
+  h += '</section>';
+  return h;
+}
+
+/* ---------- progress ---------- */
+function viewProgress(){
+  var c = counts(items), rest = c.n - c.k - c.a, pct = c.n ? Math.round(c.k / c.n * 100) : 0;
+  var h = '<section class="card"><h2 class="h2">覚えた数</h2>' +
+    '<div class="big"><b>' + c.k + '</b><span>/ ' + c.n + '字（' + pct + '%）</span></div>' +
+    '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + c.n + '" aria-valuenow="' + c.k + '" aria-label="覚えた漢字の数">' +
+    '<i class="k" style="width:' + (c.n ? c.k / c.n * 100 : 0) + '%"></i><i class="a" style="width:' + (c.n ? c.a / c.n * 100 : 0) + '%"></i></div>' +
+    '<div class="legend"><span><span class="dot k"></span>覚えた <b>' + c.k + '</b></span><span><span class="dot a"></span>まだ <b>' + c.a + '</b></span><span><span class="dot"></span>未学習 <b>' + rest + '</b></span></div>' +
+    '<p class="note">' + (storeOk ? 'この記録は、このブラウザに保存されています。' : 'ブラウザに保存できないため、このページを閉じると記録が消えます。') + '</p></section>';
+
+  h += '<section class="card"><h2 class="h2">品詞ごとの進み</h2>';
+  ['verb', 'noun', 'adj', 'adv'].forEach(function(p){
+    var list = items.filter(function(it){ return it.pos.indexOf(POSKEY[p]) >= 0; });
+    var cc = counts(list);
+    h += '<div class="prow"><div class="l"><span>' + POSKEY[p] + '</span><span>' + cc.k + ' / ' + cc.n + '</span></div>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cc.n + '" aria-valuenow="' + cc.k + '" aria-label="' + POSKEY[p] + 'の覚えた数"><i class="k" style="width:' + (cc.n ? cc.k / cc.n * 100 : 0) + '%"></i></div></div>';
+  });
+  h += '<p class="note">「名詞/動詞」のように複数の品詞をもつ漢字は、それぞれに数えます。</p></section>';
+
+  var missN = Object.keys(P.miss).filter(function(id){ return byId[id]; }).length;
+  var rate = P.stats.n ? Math.round(P.stats.c / P.stats.n * 100) : 0;
+  h += '<section class="card"><h2 class="h2">クイズの記録</h2>' +
+    '<p>' + (P.stats.n ? P.stats.n + '問に答えて、' + P.stats.c + '問正解（' + rate + '%）。' : 'まだクイズに答えていません。') + '　間違えた語：' + missN + '語</p>' +
+    (missN ? '<div class="row"><button type="button" class="btn" data-act="qmiss">間違えた語をクイズする</button></div>' : '') + '</section>';
+
+  h += '<section class="card"><h2 class="h2">漢字マップ</h2><p class="lead">漢字をタップすると、その漢字の学習カードを開きます。</p><div class="map" lang="ja">';
+  items.forEach(function(it){
+    var s = stat(it.id);
+    h += '<button type="button" class="cell' + (s ? ' ' + s : '') + '" data-act="go" data-id="' + esc(it.id) + '" aria-label="' + esc(it.k) + '（' + (s === 'k' ? '覚えた' : s === 'a' ? 'まだ' : '未学習') + '）">' + esc(it.k) + '</button>';
+  });
+  h += '</div></section><section class="card"><h2 class="h2">記録のリセット</h2>';
+  if(S.confirm === 'reset'){
+    h += '<div class="msg warn"><p>覚えた・まだ・クイズの記録をすべて消します。追加した漢字は残ります。元に戻せません。</p><div class="row" style="margin-top:10px"><button type="button" class="btn danger" data-act="reset-yes">リセットする</button><button type="button" class="btn" data-act="cancel">やめる</button></div></div>';
+  }else{
+    h += '<div class="row"><button type="button" class="btn danger" data-act="reset">進捗をリセット</button></div>';
+  }
+  return h + '</section>';
+}
+
+/* ---------- render ---------- */
+function updateChrome(){
+  var c = counts(items);
+  $('#hk').textContent = c.k;
+  $('#ht').textContent = items.length;
+  $('#hbar').style.width = (c.n ? c.k / c.n * 100 : 0) + '%';
+  $('#sub').textContent = '特別養護老人ホームで使う N3 の漢字 ' + items.length + '字';
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function(b){
+    if(b.dataset.v === S.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+function render(focusSel){
+  var fn = {study:viewStudy, quiz:viewQuiz, add:viewAdd, progress:viewProgress}[S.view];
+  $('#view').innerHTML = fn();
+  updateChrome();
+  if(focusSel){ var el = $(focusSel); if(el) el.focus({preventScroll:true}); }
+}
+function afterFilter(){
+  save(); S.quiz = null; rebuildDeck(); render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!b || b.tagName === 'SELECT') return;
+  var act = b.dataset.act, v = b.dataset.v;
+  switch(act){
+    case 'tab':
+      S.view = v; S.confirm = null;
+      if(v === 'study' && S.dirty) rebuildDeck();
+      render(); window.scrollTo(0, 0); break;
+    case 'pos': P.set.pos = v; afterFilter(); break;
+    case 'clear-filter': P.set.pos = 'all'; P.set.scope = 'all'; afterFilter(); break;
+    case 'flip': S.revealed = !S.revealed; render('#flip'); break;
+    case 'known': mark('k'); break;
+    case 'again': mark('a'); break;
+    case 'prev': if(S.idx > 0){ setIdx(S.idx - 1); render('#flip'); window.scrollTo(0, 0); } break;
+    case 'next': if(S.idx < S.deck.length){ setIdx(S.idx + 1); render(S.idx < S.deck.length ? '#flip' : null); window.scrollTo(0, 0); } break;
+    case 'restart': rebuildDeck(); S.idx = 0; render('#flip'); window.scrollTo(0, 0); break;
+    case 'review': P.set.scope = 'todo'; afterFilter(); window.scrollTo(0, 0); break;
+    case 'qmode': P.set.qmode = v; save(); S.quiz = null; render(); break;
+    case 'qstart': buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'qchoice': answer(parseInt(b.dataset.i, 10)); break;
+    case 'qnext':
+      S.quiz.i++; S.quiz.pick = null;
+      if(S.quiz.i >= S.quiz.qs.length) S.quiz.done = true;
+      render(); window.scrollTo(0, 0); break;
+    case 'qmiss':
+      P.set.scope = 'miss'; P.set.pos = 'all'; save();
+      S.view = 'quiz'; buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'qback': S.quiz = null; render(); break;
+    case 'copytpl': copyTemplate(); break;
+    case 'clearcsv': S.addText = ''; S.addMsg = null; render('#csv'); break;
+    case 'import':
+      var ta = $('#csv'); if(ta) S.addText = ta.value;
+      S.addMsg = importCsv(S.addText);
+      if(S.addMsg.type === 'ok') S.addText = '';
+      render(); break;
+    case 'deladded': S.confirm = 'deladded'; render(); break;
+    case 'deladded-yes':
+      P.added.forEach(function(it){ delete P.status[it.id]; delete P.miss[it.id]; });
+      P.added = []; S.confirm = null; S.addMsg = null; S.quiz = null; save(); rebuildItems(); rebuildDeck(); render(); toast('追加した漢字を削除しました。'); break;
+    case 'reset': S.confirm = 'reset'; render(); break;
+    case 'reset-yes':
+      P.status = {}; P.miss = {}; P.stats = {n:0, c:0}; P.set.last = ''; S.confirm = null; S.quiz = null; save(); rebuildDeck(); render(); toast('進捗をリセットしました。'); break;
+    case 'cancel': S.confirm = null; render(); break;
+    case 'go':
+      P.set.pos = 'all'; P.set.scope = 'all'; P.set.order = 'seq'; save();
+      S.view = 'study'; S.quiz = null; rebuildDeck(b.dataset.id); render('#flip'); window.scrollTo(0, 0); break;
+  }
+});
+document.addEventListener('change', function(e){
+  var t = e.target; if(!t || !t.dataset) return;
+  if(t.dataset.act === 'scope'){ P.set.scope = t.value; afterFilter(); $('#scope') && $('#scope').focus({preventScroll:true}); }
+  else if(t.dataset.act === 'order'){ P.set.order = t.value; afterFilter(); $('#order') && $('#order').focus({preventScroll:true}); }
+});
+document.addEventListener('input', function(e){ if(e.target && e.target.id === 'csv') S.addText = e.target.value; });
+document.addEventListener('keydown', function(e){
+  var t = e.target;
+  if(t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) return;
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(S.view === 'study'){
+    if(e.key === 'ArrowRight' && S.idx < S.deck.length){ setIdx(S.idx + 1); render(S.idx < S.deck.length ? '#flip' : null); }
+    else if(e.key === 'ArrowLeft' && S.idx > 0){ setIdx(S.idx - 1); render('#flip'); }
+  }else if(S.view === 'quiz' && S.quiz && !S.quiz.done && S.quiz.pick === null && /^[1-5]$/.test(e.key)){
+    answer(parseInt(e.key, 10) - 1);
+  }
+});
+function copyTemplate(){
+  function fallback(){
+    var el = $('#tpl'); if(!el) return;
+    var r = document.createRange(); r.selectNodeContents(el);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    toast('例を選択しました。コピーしてください。');
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(TEMPLATE).then(function(){ toast('コピーしました。'); }, fallback);
+    }else fallback();
+  }catch(err){ fallback(); }
+}
+
+/* ---------- start ---------- */
+rebuildItems();
+rebuildDeck();
+render();
+})();
+</script>
+
+</body></html>
