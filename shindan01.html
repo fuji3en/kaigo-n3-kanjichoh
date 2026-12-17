@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JLPT N3 診断テスト 第1回</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Sinhala:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#EEF1F0; --surface:#FFFFFF; --surface-2:#F5F7F6; --ink:#18212B; --muted:#56626D; --line:#D3DAD7;
+  --accent:#2A4A8D; --accent-ink:#FFFFFF; --accent-soft:#E3EAF8;
+  --ok:#1D7451; --ok-soft:#DDF1E7; --warn:#A85A07; --warn-soft:#FBEBD3; --bad:#B02F2A; --bad-soft:#FADBD8;
+  --f-title:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-si:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+    --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+    --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding:max(14px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(16px, env(safe-area-inset-left,0px))}
+.app{max-width:600px;margin-inline:auto;display:grid;gap:14px}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top h1{font-family:var(--f-title);font-weight:600;font-size:1.55rem;line-height:1.3}
+.top{display:grid;gap:6px}
+.top h1,.sub{line-height:2}
+.sub{color:var(--muted);font-size:.875rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px;min-width:0}
+.h2{font-size:1.125rem;font-weight:700;line-height:1.45}
+.lead{color:var(--muted);font-size:.9375rem}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:50px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:500}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:4px}
+label.fl{font-weight:700;font-size:.9375rem}
+input[type=text]{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;border:1.5px solid var(--accent);color:var(--accent);background:var(--accent-soft)}
+.inst{font-size:.9375rem;color:var(--muted);padding:10px 12px;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:4px}
+.sent{font-size:1.25rem;line-height:1.9;white-space:pre-line}
+.word{font-family:var(--f-title);font-weight:600;font-size:1.75rem;text-align:center}
+.hl{font-weight:700;color:var(--accent)}
+.star{color:var(--warn);font-weight:700}
+.passage{font-size:1rem;line-height:2;white-space:pre-line;max-height:46vh;overflow:auto;padding:12px;background:var(--surface-2);border-radius:12px;border:1px solid var(--line)}
+.passage b{color:var(--accent);background:var(--accent-soft);padding:0 4px;border-radius:4px}
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;cursor:pointer;font-size:1.0625rem;line-height:1.6}
+.choice .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font-size:.875rem;font-weight:700;color:var(--muted)}
+.choice .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.choice.is-sel{border-color:var(--accent);background:var(--accent-soft)}
+.choice.is-sel .n{border-color:var(--accent);color:var(--accent)}
+.conf{display:grid;gap:10px;border-color:var(--accent)}
+.conf p{font-weight:700}
+.conf .row .btn{flex:1;min-width:92px}
+.note{font-size:.8125rem;color:var(--muted)}
+.score{font-family:var(--f-title);font-weight:600;font-size:3rem;line-height:1.2;text-align:center}
+.score small{font-size:1.25rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.9375rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.8125rem;color:var(--muted);font-weight:700}
+td.r,th.r{text-align:right}
+.rv{border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.rv summary{padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+.rv summary::-webkit-details-marker{display:none}
+.rv .mk{flex:none;font-weight:700;width:1.5em}
+.rv .mk.o{color:var(--ok)} .rv .mk.x{color:var(--bad)}
+.rv .qs{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.9375rem}
+.rv .body{padding:0 12px 12px;display:grid;gap:6px;font-size:.9375rem}
+.rv .si{font-family:var(--f-si);color:var(--muted)}
+.exp{width:100%;min-height:150px;padding:10px;border:1.5px solid var(--line);border-radius:12px;font-size:.8125rem;white-space:pre;background:var(--surface-2)}
+.msg{padding:12px 14px;border-radius:12px;font-size:.9375rem;border:1.5px solid var(--warn);background:var(--warn-soft)}
+.choice.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+.choice.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice .mark{flex:none;font-size:.8125rem;font-weight:700}
+.choice.is-correct .mark{color:var(--ok)} .choice.is-wrong .mark{color:var(--bad)}
+.choice:disabled{color:var(--ink);cursor:default}
+.fb.ok{border-color:var(--ok)} .fb.ok h3{color:var(--ok)}
+.fb.bad{border-color:var(--bad)} .fb.bad h3{color:var(--bad)}
+.fb .si{font-family:var(--f-si);color:var(--muted)}
+.btn.big{min-height:56px;font-size:1.0625rem}
+ruby rt{font-size:.55em;font-weight:500;color:var(--muted)}
+.btn ruby rt,.tag ruby rt{color:inherit;opacity:.85}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:.9375rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><h1>JLPT N3 <ruby>診断<rt>しんだん</rt></ruby>テスト 第1回</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月17日</p><p class="sub"><ruby>言語知識<rt>げんごちしき</rt></ruby>（文字・<ruby>語彙<rt>ごい</rt></ruby> 35問／<ruby>文法<rt>ぶんぽう</rt></ruby> 23問）</p></header>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="data">{"passage":"私は去年の春、日本に来ました。日本に来て最初に{驚|おどろ}いたのは、電車が時間どおりに来ることです。私の国では、電車が十分や二十分遅れるのは（１）。でも、日本では一分遅れただけで、駅のアナウンスで「{申し訳|もうしわけ}ございません」と{謝|あやま}ります。\n（２）、ごみの捨て方にも{驚|おどろ}きました。日本では、{燃|も}えるごみ、{燃|も}えないごみ、プラスチックなど、細かく分けて捨てなければなりません。最初は難しくて、何度も近所の人に（３）。今では、だいぶ{慣|な}れて、正しく分けられる（４）。\n日本の生活には大変なこともありますが、毎日新しい発見があって楽しいです。これからも、日本のいいところをたくさん（５）と思っています。","inst":{"moji1":"【　】のことばの読み方として最もよいものを、1・2・3・4から一つえらびなさい。","moji2":"【　】のことばを漢字で書くとき、最もよいものを、1・2・3・4から一つえらびなさい。","moji3":"（　）に入れるのに最もよいものを、1・2・3・4から一つえらびなさい。","moji4":"【　】に意味が最も近いものを、1・2・3・4から一つえらびなさい。","moji5":"つぎのことばの使い方として最もよいものを、1・2・3・4から一つえらびなさい。","bunpo1":"つぎの文の（　）に入れるのに最もよいものを、1・2・3・4から一つえらびなさい。","bunpo2":"つぎの文の ★ に入る最もよいものを、1・2・3・4から一つえらびなさい。","bunpo3":"つぎの文章を読んで、文章全体の内容を考えて、（１）から（５）の中に入る最もよいものを、1・2・3・4から一つえらびなさい。"},"qs":[{"sec":"moji","m":1,"skill":"漢字読み","s":"この道は車の【通行】が多い。","c":["つうこう","つうこ","つこう","とおこう"],"a":0,"t":["","長音","長音","別の読み"],"exp":"通行＝つうこう。「通」も「行」も伸ばす音（う）があります。「とお」は「通る（とおる）」の訓読みです。","si":"ගමනාගමනය"},{"sec":"moji","m":1,"skill":"漢字読み","s":"会議の【結果】をメールで知らせます。","c":["けつか","けっか","けいか","けか"],"a":1,"t":["促音","","似た読みの別の言葉","促音"],"exp":"結果＝けっか。小さい「っ」が入ります。「けいか」は「経過」という別の言葉です。","si":"ප්‍රතිඵලය"},{"sec":"moji","m":1,"skill":"漢字読み","s":"荷物を【預けて】から、買い物に行きます。","c":["たすけて","あずけて","とどけて","あづけて"],"a":1,"t":["似た読みの別の言葉","","意味の近い言葉","ず・づ"],"exp":"預ける＝あずける。「づ」ではなく「ず」と書きます。「届ける」「助ける」は別の言葉です。","si":"භාර දෙනවා"},{"sec":"moji","m":1,"skill":"漢字読み","s":"新しい【制度】が来月から始まる。","c":["せいどう","せど","せいど","ぜいど"],"a":2,"t":["長音","長音","","濁音・半濁音"],"exp":"制度＝せいど。「制」は「せい」、「度」は「ど」（伸ばさない）。","si":"ක්‍රමය / පද්ධතිය"},{"sec":"moji","m":1,"skill":"漢字読み","s":"台風で電車が【停止】した。","c":["ていじ","てんし","ちょうし","ていし"],"a":3,"t":["濁音・半濁音","撥音（ん）","似た読みの別の言葉",""],"exp":"停止＝ていし。「止」は「し」で、濁りません。「調子（ちょうし）」は別の言葉です。","si":"නැවතීම"},{"sec":"moji","m":1,"skill":"漢字読み","s":"【貯金】をして、新しい車を買いたい。","c":["ちょきん","ちょうきん","ちょぎん","ちょっきん"],"a":0,"t":["","長音","濁音・半濁音","促音"],"exp":"貯金＝ちょきん。伸ばす音も小さい「っ」もありません。「金」は「きん」で、濁りません。","si":"මුදල් ඉතිරි කිරීම"},{"sec":"moji","m":1,"skill":"漢字読み","s":"プレゼントをきれいな紙で【包んで】ください。","c":["くるんで","かこんで","つつんで","つづんで"],"a":2,"t":["意味の近い言葉","意味の近い言葉","","濁音・半濁音"],"exp":"包む＝つつむ。「つづむ」とは読みません。「くるむ」「囲む（かこむ）」は似た意味の別の言葉です。","si":"ඔතනවා"},{"sec":"moji","m":1,"skill":"漢字読み","s":"この町は、【人口】が少しずつ減っている。","c":["にんこう","じんこう","じんこ","じんぐち"],"a":1,"t":["別の読み","","長音","別の読み"],"exp":"人口＝じんこう。「人」は「じん・にん・ひと」と読み方が多いので注意。「口」はここでは「こう」です。","si":"ජනගහනය"},{"sec":"moji","m":2,"skill":"表記","s":"書類を【かくにん】してから出してください。","c":["確忍","角認","確認","確任"],"a":2,"t":["似た形の漢字","同じ音の漢字","","似た形の漢字"],"exp":"かくにん＝確認。「認」は「言（ごんべん）」がつきます。「忍」は形が似ている別の字です。","si":"තහවුරු කිරීම"},{"sec":"moji","m":2,"skill":"表記","s":"部屋の【おんど】を少し下げましょう。","c":["温度","温土","音度","温渡"],"a":0,"t":["","同じ音の漢字","同じ音の漢字","同じ音の漢字"],"exp":"おんど＝温度。「度」は「〜度（ど）」で温度や回数を表します。","si":"උෂ්ණත්වය"},{"sec":"moji","m":2,"skill":"表記","s":"週末に友達を家に【まねきました】。","c":["紹きました","召きました","沼きました","招きました"],"a":3,"t":["似た形の漢字","似た形の漢字","似た形の漢字",""],"exp":"まねく＝招く。手で呼ぶので「扌（てへん）」です。「紹（紹介）」「沼（ぬま）」は形が似た別の字です。","si":"ආරාධනා කරනවා"},{"sec":"moji","m":2,"skill":"表記","s":"電車の中で{財布|さいふ}を【おとして】しまった。","c":["降として","落として","洛として","下として"],"a":1,"t":["意味の近い漢字","","似た形の漢字","意味の近い漢字"],"exp":"おとす＝落とす。「降りる」「下がる」も下へ動く意味ですが、「おとす」には使いません。","si":"වට්ටනවා / නැති කරගන්නවා"},{"sec":"moji","m":2,"skill":"表記","s":"この道は【きけん】なので、通らないでください。","c":["危検","危験","危険","機険"],"a":2,"t":["同じ音の漢字","同じ音の漢字","","同じ音の漢字"],"exp":"きけん＝危険。「険」は「阝（こざとへん）」。「検（検査）」「験（試験）」は同じ音で形が似ています。","si":"අනතුරුදායක"},{"sec":"moji","m":2,"skill":"表記","s":"わたしは彼女の意見に【さんせい】です。","c":["賛成","参成","賛正","産成"],"a":0,"t":["","同じ音の漢字","同じ音の漢字","同じ音の漢字"],"exp":"さんせい＝賛成。反対の言葉は「反対」です。","si":"එකඟ වීම"},{"sec":"moji","m":3,"skill":"文脈規定","s":"授業でわからないところがあったら、先生に（　）してください。","c":["返事","質問","注文","案内"],"a":1,"t":["意味の近い言葉","","意味が違う言葉","意味が違う言葉"],"exp":"わからないことを先生に聞く＝質問する。「返事」は聞かれたことに答えることです。","si":"ප්‍රශ්න අසනවා"},{"sec":"moji","m":3,"skill":"文脈規定","s":"かぜをひいたので、病院で医者に（　）してもらった。","c":["研究","調査","診察","観察"],"a":2,"t":["意味が違う言葉","意味の近い言葉","","意味の近い言葉"],"exp":"医者が病気を調べる＝診察。「調査」「観察」も「調べる・見る」意味ですが、病院で医者がすることには「診察」を使います。","si":"වෛද්‍ය පරීක්ෂාව"},{"sec":"moji","m":3,"skill":"文脈規定","s":"スマホの（　）が少なくなったので、{充電|じゅうでん}した。","c":["スイッチ","コンセント","プリンター","バッテリー"],"a":3,"t":["意味が違う言葉","意味の近い言葉","意味が違う言葉",""],"exp":"充電するのは「バッテリー」。「コンセント」は電気をとる差し込み口です。","si":"බැටරිය"},{"sec":"moji","m":3,"skill":"文脈規定","s":"約束の時間に遅れそうなので、友達に電話で（　）した。","c":["連絡","連続","交換","運転"],"a":0,"t":["","似た形の言葉","意味が違う言葉","意味が違う言葉"],"exp":"相手に知らせる＝連絡する。「連続」は「続けて起こること」で、同じ「連」でも意味が違います。","si":"දැනුම් දීම / සම්බන්ධ වීම"},{"sec":"moji","m":3,"skill":"文脈規定","s":"今日は風が（　）、かさがさせない。","c":["するどくて","はげしくて","こまかくて","きびしくて"],"a":1,"t":["意味が違う言葉","","意味が違う言葉","意味の近い言葉"],"exp":"風や雨がとても強い＝激しい（はげしい）。「厳しい（きびしい）」は「厳しい寒さ」「厳しい先生」などに使います。","si":"දැඩි / තදබල"},{"sec":"moji","m":3,"skill":"文脈規定","s":"試験に合格したと聞いて、（　）した。","c":["ざっと","じっと","ほっと","そっと"],"a":2,"t":["似た形の言葉","似た形の言葉","","似た形の言葉"],"exp":"心配がなくなって安心する＝ほっとする。「〜っと」の言葉は形が似ているので、意味をセットで覚えましょう。","si":"සැනසීමක් දැනෙනවා"},{"sec":"moji","m":3,"skill":"文脈規定","s":"彼は約束を（　）守る人だ。","c":["決して","ぜひ","たぶん","必ず"],"a":3,"t":["否定との組み合わせ","意味が違う言葉","意味が違う言葉",""],"exp":"いつも守る＝必ず。「決して」は「決して〜ない」と否定の形と一緒に使います。「ぜひ」はお願いや希望に使います。","si":"අනිවාර්යයෙන්ම"},{"sec":"moji","m":3,"skill":"文脈規定","s":"駅に着いたら、電車は（　）出たところだった。","c":["ちょうど","ずっと","やっと","もっと"],"a":0,"t":["","意味が違う言葉","意味の近い言葉","意味が違う言葉"],"exp":"「〜たところ」と一緒に、時間がぴったりのとき＝ちょうど。「やっと」は長く待ったあとに使います。","si":"හරියටම"},{"sec":"moji","m":3,"skill":"文脈規定","s":"この漢字の読み方を（　）しまって、思い出せない。","c":["なくして","おとして","わすれて","やめて"],"a":2,"t":["意味の近い言葉","意味の近い言葉","","意味が違う言葉"],"exp":"覚えていたことが頭から消える＝忘れる。「なくす」「落とす」は物に使います。","si":"අමතක වෙනවා"},{"sec":"moji","m":3,"skill":"文脈規定","s":"部屋が暗いので、電気を（　）ください。","c":["あけて","かけて","しめて","つけて"],"a":3,"t":["意味の近い言葉","意味が違う言葉","意味が違う言葉",""],"exp":"電気・テレビ・エアコンは「つける／消す」。窓やドアは「開ける／閉める」です。","si":"(ලයිට් එක) දමනවා"},{"sec":"moji","m":3,"skill":"文脈規定","s":"朝の電車はとても（　）いるので、座れない。","c":["こんで","ならんで","あつまって","かさなって"],"a":0,"t":["","意味の近い言葉","意味の近い言葉","意味が違う言葉"],"exp":"人がたくさんいる＝込んでいる（こんでいる）。「並ぶ」「集まる」は人の動きで、電車の様子には使いません。","si":"සෙනඟ පිරී ඇත"},{"sec":"moji","m":4,"skill":"言い換え類義","s":"その話を聞いて、【がっかりした】。","c":["うれしかった","ざんねんだった","おどろいた","つかれた"],"a":1,"t":["反対の意味","","意味の近い言葉","意味が違う言葉"],"exp":"がっかりする＝期待していたのに、そうならなくて残念に思う。","si":"බලාපොරොත්තු කඩවීම"},{"sec":"moji","m":4,"skill":"言い換え類義","s":"この仕事は【きつい】。","c":["たいへんだ","かんたんだ","たのしい","ひまだ"],"a":0,"t":["","反対の意味","意味が違う言葉","反対の意味"],"exp":"きつい＝体や心がつらくて大変だ。","si":"අමාරු / වෙහෙසකර"},{"sec":"moji","m":4,"skill":"言い換え類義","s":"会議の時間を【確かめた】。","c":["変更した","決定した","確認した","連絡した"],"a":2,"t":["意味が違う言葉","意味の近い言葉","","意味の近い言葉"],"exp":"確かめる＝本当にそうか調べる＝確認する。","si":"තහවුරු කරගන්නවා"},{"sec":"moji","m":4,"skill":"言い換え類義","s":"【さっき】{田中|たなか}さんから電話がありました。","c":["何回も","朝早く","少しあとで","少し前に"],"a":3,"t":["意味が違う言葉","意味が違う言葉","反対の意味",""],"exp":"さっき＝少し前に。「あとで」は反対で、これから先のことです。","si":"ටිකකට කලින්"},{"sec":"moji","m":4,"skill":"言い換え類義","s":"駅までの道を【たずねた】。","c":["聞いた","教えた","調べた","歩いた"],"a":0,"t":["","反対の意味","意味の近い言葉","意味が違う言葉"],"exp":"たずねる（尋ねる）＝わからないことを人に聞く。「教える」は反対の立場です。","si":"විමසනවා"},{"sec":"moji","m":5,"skill":"用法","w":"さっぱり","c":["説明を聞いたが、さっぱりわからなかった。","毎日さっぱり運動を続けている。","彼は、明日さっぱり来るはずだ。","このスープはさっぱり熱いので、気をつけて。"],"a":0,"t":["","意味の取り違え","意味の取り違え","意味の取り違え"],"exp":"「さっぱり〜ない」＝全然〜ない。2は「きちんと」、3は「きっと」、4は「とても」が正しい。","si":"කිසිසේත්ම (නොතේරෙනවා)"},{"sec":"moji","m":5,"skill":"用法","w":"交換","c":["駅で電車を交換して、空港へ行った。","会議の時間を三時から四時に交換した。","古い電池を新しいものと交換した。","{美容院|びよういん}で、{髪|かみ}の色を茶色に交換した。"],"a":2,"t":["意味の取り違え","意味の取り違え","","意味の取り違え"],"exp":"交換＝AとBを取りかえる。1は「乗り換えて」、2は「変更した」、4は「変えた」が正しい。","si":"මාරු කිරීම / හුවමාරු කිරීම"},{"sec":"moji","m":5,"skill":"用法","w":"似合う","c":["兄とわたしは顔がよく似合っている。","その{帽子|ぼうし}、とてもよく似合っていますね。","このかぎは、このドアに似合わない。","二人の意見が似合って、すぐに決まった。"],"a":1,"t":["意味の取り違え","","意味の取り違え","意味の取り違え"],"exp":"似合う＝服や色などがその人によく合う。1は「似ている」、3は「合わない」、4は「合って」が正しい。","si":"ගැලපෙනවා"},{"sec":"moji","m":5,"skill":"用法","w":"片づける","c":["病気が片づけて、元気になった。","お金が足りないので、旅行を片づけた。","{髪|かみ}が長くなったので、{美容院|びよういん}で片づけた。","食事のあと、テーブルの上を片づけた。"],"a":3,"t":["意味の取り違え","意味の取り違え","意味の取り違え",""],"exp":"片づける＝散らかった物を元の場所に置いてきれいにする。1は「治って」、2は「やめた」、3は「切った」が正しい。","si":"අස්කරනවා"},{"sec":"moji","m":5,"skill":"用法","w":"さっそく","c":["新しいパソコンが届いたので、さっそく使ってみた。","彼はさっそく会社に遅刻する。","さっそく走ったので、{汗|あせ}をかいた。","午後はさっそく雨が降るかもしれない。"],"a":0,"t":["","意味の取り違え","意味の取り違え","意味の取り違え"],"exp":"さっそく＝何かがあって、すぐに（時間をおかずに）する。2は「よく」、3は「急いで」、4は「もうすぐ」が正しい。","si":"වහාම / ප්‍රමාද නොකර"},{"sec":"bunpo","m":1,"skill":"アドバイス","s":"雨が降りそうだから、かさを持っていった（　）いいよ。","c":["ことが","ほうが","ものが","ために"],"a":1,"t":["形の似た文型","","形の似た文型","接続・つなぎ方"],"exp":"「〜たほうがいい」＝アドバイスの形。"},{"sec":"bunpo","m":1,"skill":"時間の表現","s":"この薬は、食事の（　）に飲んでください。","c":["うち","まま","あと","ほど"],"a":2,"t":["時間の表現","時間の表現","","意味が違う言葉"],"exp":"「名詞＋の＋あとに」＝それが終わってから。"},{"sec":"bunpo","m":1,"skill":"時間の表現","s":"日本に来た（　）は、日本語が全然わからなかった。","c":["ところ","うちに","までに","ばかりのころ"],"a":3,"t":["時間の表現","時間の表現","時間の表現",""],"exp":"「〜たばかりのころ」＝〜してから、まだあまり時間がたっていないころ。"},{"sec":"bunpo","m":1,"skill":"受身・使役","s":"先生に（　）、レポートを書き直しました。","c":["言われて","言わせて","言って","言わされて"],"a":0,"t":["","受身・使役","受身・使役","受身・使役"],"exp":"先生がわたしに言った→わたしは先生に「言われた」（受身）。「言わされる」は「（無理に）言うようにさせられる」という意味です。"},{"sec":"bunpo","m":1,"skill":"助詞","s":"この本は難しすぎて、わたし（　）は読めません。","c":["では","とは","には","へは"],"a":2,"t":["助詞","助詞","","助詞"],"exp":"「（人）には〜できない」＝その人にとって無理だ、という形。"},{"sec":"bunpo","m":1,"skill":"状態の表現","s":"疲れていたので、電気をつけた（　）寝てしまった。","c":["ながら","まま","ところ","うちに"],"a":1,"t":["形の似た文型","","時間の表現","時間の表現"],"exp":"「〜たまま」＝その状態を変えないで。電気がついている状態で寝た。"},{"sec":"bunpo","m":1,"skill":"変化・決定","s":"明日は大切な試験だから、わたしは今夜早く寝る（　）。","c":["ようになる","らしい","ところだ","ことにしよう"],"a":3,"t":["変化・決定","推量・伝聞","時間の表現",""],"exp":"「〜ことにする」＝自分で決める。「〜ようになる」は自然な変化を表します。"},{"sec":"bunpo","m":1,"skill":"受身・使役","s":"子どものとき、母によく野菜を（　）。","c":["食べさせた","食べさせられた","食べられた","食べさせてあげた"],"a":1,"t":["受身・使役","","受身・使役","あげる・もらう"],"exp":"母が「食べなさい」と言って、わたしは（いやでも）食べた→「食べさせられた」（使役受身）。"},{"sec":"bunpo","m":1,"skill":"話し言葉","s":"A「このケーキ、食べてもいい？」\nB「いいよ。でも、全部（　）でね。」","c":["食べる","食べなく","食べず","食べない"],"a":3,"t":["品詞・活用","品詞・活用","品詞・活用",""],"exp":"「〜ないで（ね）」＝してほしくないことを頼む形。「食べないでね」。"},{"sec":"bunpo","m":1,"skill":"敬語","s":"部長がもうすぐ（　）ので、会議室で待っていてください。","c":["参ります","おります","いらっしゃいます","申します"],"a":2,"t":["敬語","敬語","","敬語"],"exp":"部長（目上の人）の動作には尊敬語「いらっしゃる」。「参る」「おる」「申す」は自分の動作に使う謙譲語です。"},{"sec":"bunpo","m":1,"skill":"目的（ように・ために）","s":"忘れない（　）、{手帳|てちょう}に書いておきます。","c":["ために","ように","ことに","ほどに"],"a":1,"t":["目的（ように・ために）","","形の似た文型","形の似た文型"],"exp":"「〜ない」の形や「できる・なる」などの後は「ように」。「ために」は「行くために」のように、自分で決めてする動作の後に使います。"},{"sec":"bunpo","m":1,"skill":"接続・つなぎ方","s":"この店は、安い（　）おいしいので、いつも{込|こ}んでいる。","c":["かわりに","とおりに","せいで","うえに"],"a":3,"t":["接続・つなぎ方","接続・つなぎ方","接続・つなぎ方",""],"exp":"「〜うえに」＝それだけでなく、さらに。いいこと＋いいことを並べる。「せいで」は悪い結果の理由です。"},{"sec":"bunpo","m":1,"skill":"推量・伝聞","s":"A「{田中|たなか}さん、来ないね。」\nB「さっき電話があって、少し遅れる（　）よ。」","c":["って","らしく","みたいに","ように"],"a":0,"t":["","推量・伝聞","推量・伝聞","推量・伝聞"],"exp":"人から聞いたことを伝える話し言葉＝「〜って（よ）」。「らしく・みたいに・ように」は後ろに動詞などが続く形なので、文の終わりには使えません。"},{"sec":"bunpo","m":2,"skill":"文の組み立て","s":"あそこで ＿＿ ＿＿ ★ ＿＿ 人が{田中|たなか}さんです。","c":["読んで","男の","新聞を","いる"],"a":3,"t":["文の順番","文の順番","文の順番",""],"exp":"正しい順番：あそこで 新聞を 読んで いる 男の 人が田中さんです。"},{"sec":"bunpo","m":2,"skill":"文の組み立て","s":"この ＿＿ ＿＿ ★ ＿＿ 時間がかかりそうだ。","c":["終わる","まだ","仕事は","までに"],"a":3,"t":["文の順番","文の順番","文の順番",""],"exp":"正しい順番：この 仕事は 終わる までに まだ 時間がかかりそうだ。"},{"sec":"bunpo","m":2,"skill":"文の組み立て","s":"雨が ＿＿ ＿＿ ★ ＿＿ 試合は中止になった。","c":["ので","強く","きた","降って"],"a":2,"t":["文の順番","文の順番","","文の順番"],"exp":"正しい順番：雨が 強く 降って きた ので 試合は中止になった。"},{"sec":"bunpo","m":2,"skill":"文の組み立て","s":"先生が ＿＿ ＿＿ ★ ＿＿ 、よくわかりました。","c":["くださった","説明して","おかげで","{丁寧|ていねい}に"],"a":0,"t":["","文の順番","文の順番","文の順番"],"exp":"正しい順番：先生が 丁寧に 説明して くださった おかげで、よくわかりました。"},{"sec":"bunpo","m":2,"skill":"文の組み立て","s":"駅前に ＿＿ ＿＿ ★ ＿＿ 行ってみませんか。","c":["いっしょに","できた","レストランに","新しい"],"a":2,"t":["文の順番","文の順番","","文の順番"],"exp":"正しい順番：駅前に できた 新しい レストランに いっしょに 行ってみませんか。"},{"sec":"bunpo","m":3,"skill":"文章の文法","b":1,"c":["{珍|めずら}しいです","{珍|めずら}しくありません","{珍|めずら}しかったです","{珍|めずら}しくないでしょうか"],"a":1,"t":["文の流れ","","時制","文の流れ"],"exp":"後ろの「でも、日本では一分遅れただけで…」と比べているので、「わたしの国では遅れるのは普通だ」＝「珍しくありません」。"},{"sec":"bunpo","m":3,"skill":"文章の文法","b":2,"c":["しかし","それで","また","つまり"],"a":2,"t":["接続詞","接続詞","","接続詞"],"exp":"電車の話に加えて、もう一つ驚いたこと（ごみ）を話している＝「また」。"},{"sec":"bunpo","m":3,"skill":"文章の文法","b":3,"c":["教えてあげました","教えさせました","教えてくれました","教えてもらいました"],"a":3,"t":["あげる・もらう","受身・使役","あげる・もらう",""],"exp":"「近所の人に」とあるので、わたしが近所の人から教わった＝「（人）に教えてもらいました」。「くれる」なら「近所の人が教えてくれました」になります。"},{"sec":"bunpo","m":3,"skill":"文章の文法","b":4,"c":["ことになりました","ようになりました","ようにしました","ことにしました"],"a":1,"t":["変化・決定","","変化・決定","変化・決定"],"exp":"慣れて、前はできなかったことができるようになった＝変化を表す「〜ようになりました」。"},{"sec":"bunpo","m":3,"skill":"文章の文法","b":5,"c":["見つけたがる","見つけられる","見つけたい","見つけさせる"],"a":2,"t":["希望の表現","可能","","受身・使役"],"exp":"「〜と思っています」の前で、自分の希望を言う＝「見つけたい」。「〜たがる」は他の人の希望に使います。"}]}</script>
+<script>
+(function(){
+'use strict';
+var KEY = 'n3-shindan-01';
+var D = JSON.parse(document.getElementById('data').textContent);
+var QS = D.qs;
+QS.forEach(function(q, i){ q.no = i + 1; });
+var SECNAME = {moji:'文字・語彙', bunpo:'文法'};
+var SECR = {moji:'文字・{語彙|ごい}', bunpo:'{文法|ぶんぽう}'};
+var CONFR = {'あり':'{自信|じしん}あり', '迷った':'{迷|まよ}った', '勘':'{勘|かん}'};
+var GOAL = {moji:30, bunpo:25};
+
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var RB = /\{([^|{}]+)\|([^{}]+)\}/g;
+function rb(s){ return esc(s).replace(RB, '<ruby>$1<rt>$2</rt></ruby>'); }
+function F(s){ return String(s).replace(RB, '<ruby>$1<rt>$2</rt></ruby>'); }
+function plain(s){ return String(s == null ? '' : s).replace(RB, '$1'); }
+var DICT = {'訓読み':'くんよみ','音読み':'おんよみ','半濁音':'はんだくおん','濁音':'だくおん','濁':'にご','撥音':'はつおん','促音':'そくおん','長音':'ちょうおん',
+  '経過':'けいか','紹介':'しょうかい','沼':'ぬま','検査':'けんさ','期待':'きたい','残念':'ざんねん','診察':'しんさつ','観察':'かんさつ','調査':'ちょうさ',
+  '差し込み口':'さしこみぐち','充電':'じゅうでん','激しい':'はげしい','厳しい':'きびしい','否定':'ひてい','尊敬語':'そんけいご','謙譲語':'けんじょうご',
+  '使役受身':'しえきうけみ','受身':'うけみ','使役':'しえき','推量':'すいりょう','伝聞':'でんぶん','接続':'せつぞく','状態':'じょうたい','変化':'へんか',
+  '決定':'けってい','表現':'ひょうげん','助詞':'じょし','活用':'かつよう','品詞':'ひんし','文型':'ぶんけい','類義':'るいぎ','文脈':'ぶんみゃく','規定':'きてい',
+  '表記':'ひょうき','用法':'ようほう','取り違え':'とりちがえ','散らかった':'ちらかった','美容院':'びよういん','乗り換え':'のりかえ','変更':'へんこう',
+  '髪':'かみ','帽子':'ぼうし','汗':'あせ','財布':'さいふ','丁寧':'ていねい','珍しく':'めずらしく','普通':'ふつう','慣れ':'なれ','教わった':'おそわった',
+  '尋ねる':'たずねる','目上':'めうえ','希望':'きぼう','可能':'かのう','時制':'じせい','組み立て':'くみたて','意味':'いみ','漢字':'かんじ','反対':'はんたい',
+  '自動詞':'じどうし','他動詞':'たどうし','形容詞':'けいようし','動詞':'どうし','名詞':'めいし','接続詞':'せつぞくし','謝':'あやま','驚':'おどろ',
+  '理由':'りゆう','結果':'けっか','目的':'もくてき','印':'しるし','込':'こ','誤':'あやま','含':'ふく','並べる':'ならべる','加えて':'くわえて','距離':'きょり'};
+var DKEYS = Object.keys(DICT).sort(function(a, b){ return b.length - a.length; });
+var DRE = new RegExp(DKEYS.map(function(k){ return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g');
+function ar(s){ return esc(s).replace(DRE, function(m){ return '<ruby>' + m + '<rt>' + DICT[m] + '</rt></ruby>'; }); }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var tt;
+function toast(m){ var el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove('show'); }, 2800); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtDate(ms){ var d = new Date(ms); return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtDur(sec){ sec = Math.round(sec); return Math.floor(sec / 60) + '分' + pad2(sec % 60) + '秒'; }
+
+/* ---------- state (saved) ---------- */
+function fresh(){
+  return {name:'', phase:'start', i:0, started:0, finished:0, ans:{}, perm:QS.map(function(q){ return shuffle([0, 1, 2, 3]); }), secTime:{moji:0, bunpo:0}, rv:null};
+}
+var T = fresh();
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){ var o = JSON.parse(raw); if(o && o.perm && o.perm.length === QS.length) T = o; }
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(T)); }catch(e){} }
+var V = {sel:null, t0:Date.now(), confirm:false};
+
+/* ---------- views ---------- */
+function viewStart(){
+  var resume = T.phase === 'test';
+  var h = '<section class="card"><h2 class="h2">はじめに</h2>' +
+    '<ul class="plain"><li><ruby>本番<rt>ほんばん</rt></ruby>と同じ形の問題が <b>58問</b> あります（文字・<ruby>語彙<rt>ごい</rt></ruby> 35問、<ruby>文法<rt>ぶんぽう</rt></ruby> 23問）。</li>' +
+    '<li>時間の<ruby>目安<rt>めやす</rt></ruby>：文字・<ruby>語彙<rt>ごい</rt></ruby> ' + GOAL.moji + '分、<ruby>文法<rt>ぶんぽう</rt></ruby> ' + GOAL.bunpo + '分。</li>' +
+    '<li>答えを<ruby>選<rt>えら</rt></ruby>んだら、<b><ruby>自信<rt>じしん</rt></ruby></b>のボタンを<ruby>押<rt>お</rt></ruby>してください。<ruby>押<rt>お</rt></ruby>すと、次の問題に<ruby>進<rt>すす</rt></ruby>みます。<br>「<ruby>自信<rt>じしん</rt></ruby>あり」＝わかって<ruby>選<rt>えら</rt></ruby>んだ／「<ruby>迷<rt>まよ</rt></ruby>った」＝2つで<ruby>迷<rt>まよ</rt></ruby>った／「<ruby>勘<rt>かん</rt></ruby>」＝わからないで<ruby>選<rt>えら</rt></ruby>んだ</li>' +
+    '<li>わからない問題も、とばさないで<ruby>選<rt>えら</rt></ruby>んでください。そのときは「<ruby>勘<rt>かん</rt></ruby>」を<ruby>押<rt>お</rt></ruby>します。</li>' +
+    '<li>答えと<ruby>解説<rt>かいせつ</rt></ruby>は、<ruby>最後<rt>さいご</rt></ruby>にまとめて出ます。<ruby>辞書<rt>じしょ</rt></ruby>やスマホの<ruby>翻訳<rt>ほんやく</rt></ruby>は使わないでください。</li>' +
+    '<li><ruby>途中<rt>とちゅう</rt></ruby>でページを<ruby>閉<rt>と</rt></ruby>じても、<ruby>続<rt>つづ</rt></ruby>きからできます。</li></ul></section>' +
+    '<section class="card"><label class="fl" for="nm">名前（ニックネームでも<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です）</label>' +
+    '<input type="text" id="nm" autocomplete="off" value="' + esc(T.name) + '">' +
+    '<div class="row"><button type="button" class="btn primary" data-act="begin">' + (resume ? '<ruby>続<rt>つづ</rt></ruby>きから始める（' + (T.i + 1) + '問目）' : 'テストを始める') + '</button>' +
+    (resume ? '<button type="button" class="btn ghost" data-act="restart"><ruby>最初<rt>さいしょ</rt></ruby>からやり<ruby>直<rt>なお</rt></ruby>す</button>' : '') + '</div>' + confirmBox() + '</section>';
+  return h;
+}
+function confirmBox(){
+  if(!V.confirm) return '';
+  return '<div class="msg"><p>答えをすべて<ruby>消<rt>け</rt></ruby>して、<ruby>最初<rt>さいしょ</rt></ruby>からやり<ruby>直<rt>なお</rt></ruby>します。<ruby>元<rt>もと</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>せません。</p><div class="row" style="margin-top:10px">' +
+    '<button type="button" class="btn danger" data-act="restart-yes">やり<ruby>直<rt>なお</rt></ruby>す</button><button type="button" class="btn" data-act="cancel">やめる</button></div></div>';
+}
+function sentHtml(q){
+  if(q.m === 5 && q.w) return '<p class="word">' + esc(q.w) + '</p>';
+  if(q.b) return '';
+  var s = rb(q.s).replace(/【([^】]*)】/g, '<span class="hl">【$1】</span>').replace(/★/g, '<span class="star">★</span>');
+  return '<p class="sent">' + s + '</p>';
+}
+function passageHtml(cur){
+  var p = rb(D.passage).replace(/（([１２３４５])）/g, function(m, n){
+    var num = '１２３４５'.indexOf(n) + 1;
+    return num === cur ? '<b>（' + n + '）</b>' : '（' + n + '）';
+  });
+  return '<div class="passage">' + p + '</div>';
+}
+function viewQ(){
+  var q = QS[T.i], pm = T.perm[T.i];
+  var secQs = QS.filter(function(x){ return x.sec === q.sec; });
+  var k = secQs.indexOf(q) + 1;
+  var h = '<div class="qhead"><span>' + F(SECR[q.sec]) + '　' + k + ' / ' + secQs.length + '</span><span>全体 ' + (T.i + 1) + ' / ' + QS.length + '</span></div>' +
+    '<div class="bar" role="presentation"><i style="width:' + Math.round(T.i / QS.length * 100) + '%"></i></div>' +
+    '<section class="card"><div><span class="tag">問題' + q.m + '</span></div>' +
+    '<p class="inst">' + esc(D.inst[q.sec + q.m]) + '</p>' +
+    (q.b ? passageHtml(q.b) + '<p class="sent"><span class="hl">（' + '１２３４５'.charAt(q.b - 1) + '）</span>に入るもの</p>' : '') +
+    sentHtml(q) + '<ul class="choices">';
+  pm.forEach(function(oi, j){
+    h += '<li><button type="button" class="choice' + (V.sel === j ? ' is-sel' : '') + '" data-act="pick" data-i="' + j + '">' +
+      '<span class="n">' + (j + 1) + '</span><span class="t">' + rb(q.c[oi]) + '</span></button></li>';
+  });
+  h += '</ul></section>';
+  if(V.sel !== null){
+    h += '<section class="card conf" id="confbox"><p>この答えの<ruby>自信<rt>じしん</rt></ruby>は？（<ruby>押<rt>お</rt></ruby>すと次へ<ruby>進<rt>すす</rt></ruby>みます）</p><div class="row">' +
+      '<button type="button" class="btn" data-act="conf" data-v="あり"><ruby>自信<rt>じしん</rt></ruby>あり</button>' +
+      '<button type="button" class="btn" data-act="conf" data-v="迷った"><ruby>迷<rt>まよ</rt></ruby>った</button>' +
+      '<button type="button" class="btn" data-act="conf" data-v="勘"><ruby>勘<rt>かん</rt></ruby></button></div>' +
+      '<p class="note"><ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>すときは、<ruby>別<rt>べつ</rt></ruby>の答えを<ruby>押<rt>お</rt></ruby>してください。</p></section>';
+  }
+  return h;
+}
+function viewBreak(){
+  var n = QS.filter(function(q){ return q.sec === 'moji'; }).length;
+  return '<section class="card"><h2 class="h2">文字・<ruby>語彙<rt>ごい</rt></ruby>が終わりました</h2>' +
+    '<p>かかった時間：' + fmtDur(T.secTime.moji) + '（<ruby>目安<rt>めやす</rt></ruby> ' + GOAL.moji + '分）</p>' +
+    '<p class="lead">少し休んでもいいです。<ruby>準備<rt>じゅんび</rt></ruby>ができたら、<ruby>文法<rt>ぶんぽう</rt></ruby>（23問）を始めてください。</p>' +
+    '<button type="button" class="btn primary" data-act="next-sec"><ruby>文法<rt>ぶんぽう</rt></ruby>を始める</button></section>';
+}
+
+/* ---------- review (やり直し) ---------- */
+function wrongList(){ return QS.map(function(q, i){ return i; }).filter(function(i){ var a = T.ans[i]; return !a || a.oi !== QS[i].a; }); }
+function startReview(){
+  var list = shuffle(wrongList());
+  T.rv = T.rv && T.rv.tries ? T.rv : {tries:{}, rounds:0};
+  T.rv.queue = list; T.rv.i = 0; T.rv.pick = null; T.rv.next = []; T.rv.rounds++; T.rv.done = false;
+  T.rv.perm = shuffle([0, 1, 2, 3]);
+  T.phase = 'review'; save(); render(); window.scrollTo(0, 0);
+}
+function viewReview(){
+  var R = T.rv;
+  if(R.i >= R.queue.length){
+    if(R.next.length){
+      return '<section class="card"><h2 class="h2">' + R.rounds + '回目のやり<ruby>直<rt>なお</rt></ruby>しが終わりました</h2>' +
+        '<p>まだ<ruby>間違<rt>まちが</rt></ruby>えた問題が <b>' + R.next.length + '問</b> あります。もう一度<ruby>解<rt>と</rt></ruby>いて、全部<ruby>正解<rt>せいかい</rt></ruby>にしましょう。</p>' +
+        '<button type="button" class="btn primary big" data-act="rv-again">もう一度<ruby>解<rt>と</rt></ruby>く（' + R.next.length + '問）</button>' +
+        '<button type="button" class="btn ghost" data-act="rv-exit"><ruby>結果<rt>けっか</rt></ruby><ruby>画面<rt>がめん</rt></ruby>にもどる</button></section>';
+    }
+    return '<section class="card"><h2 class="h2">全部<ruby>正解<rt>せいかい</rt></ruby>しました！</h2>' +
+      '<p><ruby>間違<rt>まちが</rt></ruby>えた ' + Object.keys(R.tries).length + '問を、' + R.rounds + '回のやり<ruby>直<rt>なお</rt></ruby>しで全部<ruby>正解<rt>せいかい</rt></ruby>できました。</p>' +
+      '<p class="lead">時間をあけて（明日など）もう一度<ruby>解<rt>と</rt></ruby>くと、さらに<ruby>記憶<rt>きおく</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>ります。</p>' +
+      '<button type="button" class="btn primary big" data-act="rv-exit"><ruby>結果<rt>けっか</rt></ruby><ruby>画面<rt>がめん</rt></ruby>にもどる</button></section>';
+  }
+  var qi = R.queue[R.i], q = QS[qi], pm = R.perm, answered = R.pick !== null;
+  var ok = answered && pm[R.pick] === q.a;
+  var h = '<div class="qhead"><span>やり<ruby>直<rt>なお</rt></ruby>し ' + R.rounds + '回目　' + (R.i + 1) + ' / ' + R.queue.length + '</span><span>No.' + q.no + '</span></div>' +
+    '<div class="bar" role="presentation"><i style="width:' + Math.round(R.i / R.queue.length * 100) + '%;background:var(--ok)"></i></div>' +
+    '<section class="card"><div><span class="tag">' + F(SECR[q.sec]) + ' 問題' + q.m + '</span></div>' +
+    '<p class="inst">' + esc(D.inst[q.sec + q.m]) + '</p>' +
+    (q.b ? passageHtml(q.b) + '<p class="sent"><span class="hl">（' + '１２３４５'.charAt(q.b - 1) + '）</span>に入るもの</p>' : '') +
+    sentHtml(q) + '<ul class="choices">';
+  pm.forEach(function(oi, j){
+    var cls = 'choice', mk = '';
+    if(answered){
+      if(oi === q.a){ cls += ' is-correct'; mk = '<span class="mark">✓ <ruby>正解<rt>せいかい</rt></ruby></span>'; }
+      else if(j === R.pick){ cls += ' is-wrong'; mk = '<span class="mark">✕</span>'; }
+    }
+    h += '<li><button type="button" class="' + cls + '" data-act="rv-pick" data-i="' + j + '"' + (answered ? ' disabled' : '') + '>' +
+      '<span class="n">' + (j + 1) + '</span><span class="t">' + rb(q.c[oi]) + '</span>' + mk + '</button></li>';
+  });
+  h += '</ul></section>';
+  if(answered){
+    var trap = ok ? '' : q.t[pm[R.pick]];
+    h += '<section class="card fb ' + (ok ? 'ok' : 'bad') + '" id="fb"><h3>' + (ok ? '<ruby>正解<rt>せいかい</rt></ruby>です' : 'ちがいます') + '</h3>' +
+      (ok ? '' : '<p>' + F('{正|ただ}しい答え') + '：<b>' + rb(q.c[q.a]) + '</b></p><p>ひっかけ：' + ar(trap) + '</p>') +
+      '<p>' + ar(q.exp) + '</p>' + (q.si ? '<p class="si" lang="si">' + esc(q.si) + '</p>' : '') +
+      (ok ? '' : '<p class="note">この問題は、あとでもう一度出ます。</p>') +
+      '<button type="button" class="btn primary big" id="rvnext" data-act="rv-next">' + (R.i + 1 >= R.queue.length ? 'このやり<ruby>直<rt>なお</rt></ruby>しを終える' : '次へ') + '</button></section>';
+  }
+  return h;
+}
+
+/* ---------- results ---------- */
+function result(){
+  var rows = QS.map(function(q, i){
+    var a = T.ans[i] || {}; var oi = a.oi;
+    return {q:q, ok:oi === q.a, pick:oi == null ? '' : plain(q.c[oi]), trap:oi == null || oi === q.a ? '' : q.t[oi], conf:a.conf || '', sec:a.sec || 0};
+  });
+  return rows;
+}
+function count(list, f){ return list.filter(f).length; }
+function viewResult(){
+  var rows = result();
+  var total = count(rows, function(r){ return r.ok; });
+  var h = '<section class="card"><h2 class="h2"><ruby>結果<rt>けっか</rt></ruby>' + (T.name ? '（' + esc(T.name) + 'さん）' : '') + '</h2>' +
+    '<p class="score">' + total + '<small> / ' + QS.length + '</small></p>' +
+    '<p class="note" style="text-align:center">これは<ruby>正解<rt>せいかい</rt></ruby>の数です。<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>点数<rt>てんすう</rt></ruby>とは、<ruby>計算<rt>けいさん</rt></ruby>のしかたが<ruby>違<rt>ちが</rt></ruby>います。</p><table><thead><tr><th><ruby>分野<rt>ぶんや</rt></ruby></th><th class="r"><ruby>正解<rt>せいかい</rt></ruby></th><th class="r">時間</th></tr></thead><tbody>';
+  ['moji', 'bunpo'].forEach(function(s){
+    var rs = rows.filter(function(r){ return r.q.sec === s; });
+    h += '<tr><td>' + F(SECR[s]) + '</td><td class="r">' + count(rs, function(r){ return r.ok; }) + ' / ' + rs.length + '</td><td class="r">' + fmtDur(T.secTime[s]) + '</td></tr>';
+  });
+  h += '</tbody></table></section>';
+  var wn = wrongList().length;
+  if(wn){
+    var R = T.rv;
+    h += '<section class="card"><h2 class="h2"><ruby>間違<rt>まちが</rt></ruby>えた問題をもう一度</h2>' +
+      '<p class="lead"><ruby>間違<rt>まちが</rt></ruby>えた ' + wn + '問を、もう一度<ruby>解<rt>と</rt></ruby>きます。こんどは1問ごとに<ruby>正解<rt>せいかい</rt></ruby>と<ruby>解説<rt>かいせつ</rt></ruby>が出ます。全部<ruby>正解<rt>せいかい</rt></ruby>するまでくり<ruby>返<rt>かえ</rt></ruby>します。</p>' +
+      (R && R.done ? '<p>やり<ruby>直<rt>なお</rt></ruby>し<ruby>完了<rt>かんりょう</rt></ruby>（' + R.rounds + '回で全部<ruby>正解<rt>せいかい</rt></ruby>）。もう一度やってもいいです。</p>' : '') +
+      '<button type="button" class="btn primary big" data-act="rv-start"><ruby>間違<rt>まちが</rt></ruby>えた問題をもう一度<ruby>解<rt>と</rt></ruby>く（' + wn + '問）</button>' +
+      '<p class="note">やり<ruby>直<rt>なお</rt></ruby>しは、<ruby>診断<rt>しんだん</rt></ruby>テストの<ruby>点数<rt>てんすう</rt></ruby>には入りません。</p></section>';
+  }
+
+  h += '<section class="card"><h2 class="h2">問題ごと</h2><table><thead><tr><th>問題</th><th><ruby>内容<rt>ないよう</rt></ruby></th><th class="r"><ruby>正解<rt>せいかい</rt></ruby></th></tr></thead><tbody>';
+  var groups = [];
+  rows.forEach(function(r){ var key = r.q.sec + r.q.m; if(groups.indexOf(key) < 0) groups.push(key); });
+  groups.forEach(function(g){
+    var rs = rows.filter(function(r){ return r.q.sec + r.q.m === g; });
+    h += '<tr><td>' + F(SECR[rs[0].q.sec]) + ' 問題' + rs[0].q.m + '</td><td>' + ar(rs[0].q.skill) + '</td><td class="r">' + count(rs, function(r){ return r.ok; }) + ' / ' + rs.length + '</td></tr>';
+  });
+  h += '</tbody></table></section>';
+
+  var c1 = count(rows, function(r){ return r.conf === 'あり' && !r.ok; });
+  var c2 = count(rows, function(r){ return r.conf === '勘' && r.ok; });
+  var c3 = count(rows, function(r){ return r.conf === '迷った'; });
+  h += '<section class="card"><h2 class="h2"><ruby>自信<rt>じしん</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby></h2><table><tbody>' +
+    '<tr><td><ruby>自信<rt>じしん</rt></ruby>ありで、まちがえた（思いこみ）</td><td class="r">' + c1 + '問</td></tr>' +
+    '<tr><td><ruby>勘<rt>かん</rt></ruby>で、当たった（まだ<ruby>身<rt>み</rt></ruby>についていない）</td><td class="r">' + c2 + '問</td></tr>' +
+    '<tr><td><ruby>迷<rt>まよ</rt></ruby>った</td><td class="r">' + c3 + '問</td></tr></tbody></table></section>';
+
+  var traps = {};
+  rows.forEach(function(r){ if(r.trap) traps[r.trap] = (traps[r.trap] || 0) + 1; });
+  var tk = Object.keys(traps).sort(function(a, b){ return traps[b] - traps[a]; });
+  if(tk.length){
+    h += '<section class="card"><h2 class="h2">ひっかかったポイント</h2><table><tbody>';
+    tk.forEach(function(k){ h += '<tr><td>' + ar(k) + '</td><td class="r">' + traps[k] + '回</td></tr>'; });
+    h += '</tbody></table></section>';
+  }
+
+  h += '<section class="card"><h2 class="h2">先生に送る</h2><p class="lead">下のボタンで<ruby>結果<rt>けっか</rt></ruby>をコピーして、LINEやメールで送ってください。</p>' +
+    '<button type="button" class="btn primary" data-act="copy"><ruby>結果<rt>けっか</rt></ruby>をコピー</button>' +
+    '<textarea id="exptext" class="exp" readonly aria-label="コピーする結果">' + esc(exportText(rows)) + '</textarea>' +
+    '<p class="note">コピーできないときは、上の文字を<ruby>長押<rt>ながお</rt></ruby>しして全部<ruby>選<rt>えら</rt></ruby>び、コピーしてください。</p></section>';
+
+  h += '<section class="card"><h2 class="h2">答えと<ruby>解説<rt>かいせつ</rt></ruby></h2><p class="lead">問題を<ruby>押<rt>お</rt></ruby>すと、<ruby>解説<rt>かいせつ</rt></ruby>が<ruby>開<rt>ひら</rt></ruby>きます。</p>';
+  rows.forEach(function(r){
+    var q = r.q;
+    var qtext = q.b ? '{文章|ぶんしょう}（' + q.b + '）' : q.w ? '「' + q.w + '」の{使|つか}い{方|かた}' : q.s.replace(/\n/g, ' ');
+    h += '<details class="rv"><summary><span class="mk ' + (r.ok ? 'o">○' : 'x">×') + '</span><span class="qs">' + q.no + '. ' + rb(qtext) + '</span></summary><div class="body">' +
+      '<p>あなたの答え：' + esc(r.pick || '（なし）') + (r.conf ? '（' + F(CONFR[r.conf] || r.conf) + '）' : '') + '</p>' +
+      (r.ok ? '' : '<p><b>' + F('{正|ただ}しい答え') + '：' + rb(q.c[q.a]) + '</b></p>') +
+      (r.trap ? '<p>ひっかけ：' + ar(r.trap) + '</p>' : '') +
+      '<p>' + ar(q.exp) + '</p>' + (q.si ? '<p class="si" lang="si">' + esc(q.si) + '</p>' : '') + '</div></details>';
+  });
+  h += '</section><section class="card"><div class="row"><button type="button" class="btn ghost" data-act="restart"><ruby>最初<rt>さいしょ</rt></ruby>からやり<ruby>直<rt>なお</rt></ruby>す</button></div>' + confirmBox() + '</section>';
+  return h;
+}
+function exportText(rows){
+  var total = count(rows, function(r){ return r.ok; });
+  var t = '【N3診断テスト 第1回 結果】' + (T.name ? '名前：' + T.name + '　' : '') + fmtDate(T.started) + '〜' + fmtDate(T.finished) + '\n';
+  t += '合計 ' + total + '/' + QS.length;
+  ['moji', 'bunpo'].forEach(function(s){
+    var rs = rows.filter(function(r){ return r.q.sec === s; });
+    t += '　' + SECNAME[s] + ' ' + count(rs, function(r){ return r.ok; }) + '/' + rs.length + '（' + fmtDur(T.secTime[s]) + '）';
+  });
+  t += '\n番号|分野|問題|技能|正誤|選んだ答え|正答|ひっかけ|自信|秒\n';
+  rows.forEach(function(r){
+    t += [r.q.no, SECNAME[r.q.sec], '問題' + r.q.m, r.q.skill, r.ok ? '○' : '×', r.pick, plain(r.q.c[r.q.a]), r.trap || '-', r.conf || '-', r.sec].join('|') + '\n';
+  });
+  var R = T.rv;
+  if(R && R.tries && Object.keys(R.tries).length){
+    t += '\n【やり直し】' + (R.done ? R.rounds + '回で全部正解' : '途中（' + R.rounds + '回目）') + '\n番号|正解するまでに間違えた回数|やり直しで選んだ間違い\n';
+    Object.keys(R.tries).sort(function(a, b){ return a - b; }).forEach(function(k){
+      var e = R.tries[k];
+      t += [QS[k].no, e.miss, e.picks.length ? e.picks.join('、') : '-'].join('|') + '\n';
+    });
+  }
+  return t;
+}
+function copyText(text, el){
+  function fb(){
+    if(el){ el.focus(); el.select(); }
+    var done = false; try{ done = document.execCommand('copy'); }catch(e){}
+    toast(done ? 'コピーしました。LINEやメールに貼り付けて送ってください。' : '文字を選びました。コピーしてください。');
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('コピーしました。LINEやメールに貼り付けて送ってください。'); }, fb);
+    }else fb();
+  }catch(e){ fb(); }
+}
+
+/* ---------- render / events ---------- */
+function render(focus){
+  var fn = {start:viewStart, test:viewQ, 'break':viewBreak, done:viewResult, review:viewReview}[T.phase] || viewStart;
+  $('#view').innerHTML = fn();
+  if(focus){ var el = $(focus); if(el) el.focus({preventScroll:true}); }
+}
+function confirmAnswer(conf){
+  var q = QS[T.i];
+  var sec = Math.min(300, Math.round((Date.now() - V.t0) / 1000));
+  T.ans[T.i] = {oi:T.perm[T.i][V.sel], conf:conf, sec:sec};
+  T.secTime[q.sec] += sec;
+  V.sel = null;
+  var next = T.i + 1;
+  if(next >= QS.length){ T.phase = 'done'; T.finished = Date.now(); }
+  else{
+    T.i = next;
+    if(QS[next].sec !== q.sec) T.phase = 'break';
+  }
+  save(); V.t0 = Date.now(); render(); window.scrollTo(0, 0);
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!b) return;
+  var act = b.dataset.act;
+  switch(act){
+    case 'begin':
+      var nm = $('#nm'); T.name = nm ? nm.value.trim() : T.name;
+      if(T.phase === 'start'){ T.phase = 'test'; T.started = Date.now(); }
+      else if(T.phase !== 'test'){ T.phase = 'test'; }
+      save(); V.t0 = Date.now(); V.sel = null; render(); window.scrollTo(0, 0); break;
+    case 'pick': V.sel = parseInt(b.dataset.i, 10); render('#confbox button'); break;
+    case 'conf': if(V.sel !== null) confirmAnswer(b.dataset.v); break;
+    case 'next-sec': T.phase = 'test'; save(); V.t0 = Date.now(); render(); window.scrollTo(0, 0); break;
+    case 'rv-start': startReview(); break;
+    case 'rv-pick':
+      var R = T.rv; if(!R || R.pick !== null) break;
+      R.pick = parseInt(b.dataset.i, 10);
+      var qi = R.queue[R.i], oi = R.perm[R.pick];
+      var e = R.tries[qi] || (R.tries[qi] = {miss:0, picks:[]});
+      if(oi !== QS[qi].a){ e.miss++; e.picks.push(plain(QS[qi].c[oi])); R.next.push(qi); }
+      save(); render('#rvnext'); var fbx = $('#fb'); if(fbx) fbx.scrollIntoView({block:'nearest'}); break;
+    case 'rv-next':
+      T.rv.i++; T.rv.pick = null; T.rv.perm = shuffle([0, 1, 2, 3]);
+      if(T.rv.i >= T.rv.queue.length && !T.rv.next.length) T.rv.done = true;
+      save(); render(); window.scrollTo(0, 0); break;
+    case 'rv-again':
+      T.rv.queue = shuffle(T.rv.next); T.rv.next = []; T.rv.i = 0; T.rv.pick = null; T.rv.rounds++; T.rv.perm = shuffle([0, 1, 2, 3]);
+      save(); render(); window.scrollTo(0, 0); break;
+    case 'rv-exit': T.phase = 'done'; save(); render(); window.scrollTo(0, 0); break;
+    case 'copy': var ex = $('#exptext'); if(ex) copyText(ex.value, ex); break;
+    case 'restart': V.confirm = true; render(); break;
+    case 'cancel': V.confirm = false; render(); break;
+    case 'restart-yes': T = fresh(); V.confirm = false; V.sel = null; save(); render(); window.scrollTo(0, 0); break;
+  }
+});
+// resumed mid-test: show start screen with resume button
+if(T.phase === 'test'){ T.phase = 'test'; }
+render();
+if(T.phase === 'test'){ $('#view').innerHTML = viewStart(); }
+})();
+</script>
+</body>
+</html>

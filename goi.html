@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JLPT N3 文字・語彙 問題帳</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Sinhala:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#EEF1F0; --surface:#FFFFFF; --surface-2:#F5F7F6; --ink:#18212B; --muted:#56626D; --line:#D3DAD7;
+  --accent:#2A4A8D; --accent-ink:#FFFFFF; --accent-soft:#E3EAF8;
+  --ok:#1D7451; --ok-soft:#DDF1E7; --warn:#A85A07; --warn-soft:#FBEBD3; --bad:#B02F2A; --bad-soft:#FADBD8;
+  --shadow:0 6px 20px rgba(24,33,43,.10);
+  --f-title:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-si:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",sans-serif;
+  --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+    --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+    --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+    --shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+  --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+  --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+  --shadow:0 6px 20px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.65;
+  padding-top:max(14px, env(safe-area-inset-top, 0px));
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+.app{max-width:560px;margin-inline:auto;display:grid;gap:14px;min-width:0}
+h1,h2,h3,p{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between}
+.top h1{font-family:var(--f-title);font-weight:600;font-size:1.55rem;line-height:1.25;letter-spacing:.02em}
+.top .sub{color:var(--muted);font-size:.875rem}
+.mini{text-align:right;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini b{font-size:1.25rem;color:var(--ink)}
+.thin{height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.thin i{display:block;height:100%;background:var(--ok);transition:width .3s}
+
+/* generic */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px;min-width:0}
+.h2{font-size:1.125rem;font-weight:700;line-height:1.4}
+.lead{color:var(--muted);font-size:.9375rem}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;transition:border-color .15s,background-color .15s}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:500}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:700;border:1.5px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.badge.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.badge.cat{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.empty,.done{text-align:center;justify-items:center;padding-block:28px}
+
+/* filters */
+.filters{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;font-size:.9375rem;transition:border-color .15s,background-color .15s}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.selrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.selrow label{font-size:.875rem;color:var(--muted)}
+.sel{display:flex;align-items:center;gap:6px}
+select{min-height:42px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-size:.9375rem}
+.matchn{margin-left:auto;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* study card */
+.card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.face{display:grid;gap:12px;width:100%;padding:4px 0;background:none;border:0;cursor:pointer;color:inherit;text-align:left;border-radius:12px}
+.inst{font-size:.9375rem;color:var(--muted);font-weight:500}
+.sent{font-size:1.1875rem;font-weight:700;line-height:1.75;padding:14px 16px;background:var(--surface-2);border-radius:12px;border:1px solid var(--line);overflow-wrap:anywhere}
+.hl{display:inline-block;padding:0 6px;margin:0 2px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.opt-preview{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opt-preview li{display:flex;align-items:baseline;gap:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:1rem}
+.opt-preview li.is-ans{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.opt-k{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--surface);border:1px solid var(--line);font-size:.8125rem;font-weight:700;color:var(--muted)}
+.opt-preview li.is-ans .opt-k{border-color:var(--ok);color:var(--ok)}
+.tap{font-size:.9375rem;color:var(--accent);font-weight:700;text-align:center;padding-top:4px}
+
+.ans-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border:1.5px solid var(--ok);color:var(--ok);font-weight:700;font-size:1.0625rem}
+.facts{margin:0;display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.facts>div{display:grid;gap:4px;min-width:0}
+.facts dt{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere;font-size:.9375rem;line-height:1.7}
+.explist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.explist li{padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:.875rem;line-height:1.65}
+.explist li.is-ans{background:var(--ok-soft);border-color:var(--ok)}
+.explist b{color:var(--ink);margin-right:4px}
+.explist li.is-ans b{color:var(--ok)}
+.si-box{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--f-si)}
+.si-word{font-size:1.0625rem;font-weight:600;color:var(--accent);line-height:1.65}
+.si-sent{font-size:.9375rem;color:var(--ink);line-height:1.7}
+.si-exp{font-size:.875rem;color:var(--muted);line-height:1.7}
+.wl .si{font-family:var(--f-si);font-size:.875rem;color:var(--muted);line-height:1.6}
+
+.pager{display:flex;justify-content:space-between;gap:10px}
+.actions{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.actions.one{grid-template-columns:1fr}
+.actions .btn{min-height:54px;font-size:1.0625rem}
+.btn.again{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.btn.known{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+
+/* quiz */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.qhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;cursor:pointer;font-size:1.0625rem;line-height:1.5;transition:border-color .15s}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font-size:.875rem;font-weight:700;color:var(--muted)}
+.choice .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.choice .mark{flex:none;font-size:.8125rem;font-weight:700;white-space:nowrap}
+.choice:disabled{color:var(--ink);cursor:default}
+.choice.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+.choice.is-correct .mark{color:var(--ok)}
+.choice.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.is-wrong .mark{color:var(--bad)}
+.fb h3{font-size:1.125rem}
+.fb.ok{border-color:var(--ok)}
+.fb.ok h3{color:var(--ok)}
+.fb.bad{border-color:var(--bad)}
+.fb.bad h3{color:var(--bad)}
+.score{font-family:var(--f-title);font-weight:600;font-size:3.25rem;line-height:1.2;text-align:center}
+.score small{font-size:1.25rem;color:var(--muted)}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wl li{display:grid;gap:4px;padding:10px 12px;background:var(--surface-2);border-radius:10px;border:1px solid var(--line)}
+.wl .wtop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8125rem;color:var(--muted)}
+.wl .ws{font-weight:700;font-size:.9375rem}
+.wl .wa{font-size:.875rem;color:var(--ok);font-weight:700}
+
+/* confidence + export */
+ruby rt{font-size:.55em;font-weight:500}
+.choice.is-sel{border-color:var(--accent);background:var(--accent-soft)}
+.conf{display:grid;gap:10px}
+.conf p{font-weight:700}
+.conf .row .btn{flex:1;min-width:90px}
+.exp{width:100%;min-height:140px;font-size:.8125rem;white-space:pre;background:var(--surface-2)}
+/* add */
+label.fl{font-weight:700;font-size:.9375rem}
+textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);resize:vertical;white-space:pre;overflow:auto;font-size:.875rem;line-height:1.6}
+.tpl{overflow-x:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.tpl pre{margin:0;padding:12px;font-family:var(--f-body);font-size:.8125rem;line-height:1.7;white-space:pre}
+.msg{padding:12px 14px;border-radius:12px;font-size:.9375rem;border:1.5px solid var(--line)}
+.msg.ok{border-color:var(--ok);background:var(--ok-soft)}
+.msg.warn{border-color:var(--warn);background:var(--warn-soft)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.added{display:flex;flex-wrap:wrap;gap:8px}
+.added span{padding:4px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-size:.875rem;font-weight:700}
+
+/* progress */
+.big{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.big b{font-family:var(--f-title);font-size:3rem;line-height:1.1}
+.big span{color:var(--muted)}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .3s}
+.bar .k{background:var(--ok)}
+.bar .a{background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;color:var(--muted)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--line)}
+.dot.k{background:var(--ok)}
+.dot.a{background:var(--warn)}
+.prow{display:grid;gap:4px}
+.prow .l{display:flex;justify-content:space-between;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.prow .bar{height:10px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+.cell{position:relative;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;
+  font-weight:700;font-size:.875rem;line-height:1.1;padding:4px 2px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.cell small{font-size:.625rem;font-weight:500;color:var(--muted)}
+.cell.k{background:var(--ok-soft);border-color:var(--ok)}
+.cell.a{background:var(--warn-soft);border-color:var(--warn)}
+.cell.k::after,.cell.a::after{position:absolute;top:2px;right:4px;font-size:.625rem;font-weight:700}
+.cell.k::after{content:"\2713";color:var(--ok)}
+.cell.a::after{content:"\2026";color:var(--warn)}
+.note{font-size:.8125rem;color:var(--muted)}
+
+/* nav + toast */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-bottom:env(safe-area-inset-bottom, 0px)}
+.nav-in{max-width:560px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{position:relative;height:var(--nav-h);background:none;border:0;cursor:pointer;font-size:1rem;font-weight:500;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--accent);font-weight:700}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 84px);z-index:30;max-width:calc(100% - 32px);
+  padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:.9375rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>JLPT N3 文字・語彙</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月17日</p>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="mini">覚えた <b id="hk">0</b> / <span id="ht">0</span></div>
+  </header>
+  <div class="thin" role="presentation"><i id="hbar" style="width:0%"></i></div>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<nav class="nav" aria-label="メニュー">
+  <div class="nav-in">
+    <button type="button" data-act="tab" data-v="study">学習</button>
+    <button type="button" data-act="tab" data-v="quiz">クイズ</button>
+    <button type="button" data-act="tab" data-v="add">追加</button>
+    <button type="button" data-act="tab" data-v="progress">進捗</button>
+  </div>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="seed">[{"id":"0001","no":1,"cat":"漢字読み","diff":"基礎","inst":"次の文の【支度】の読み方として最も適切なものを選んでください。","sent":"出かける前に、旅行の【支度】をしておきます。","choices":["しど","ささえど","したく","してい"],"ans":2,"exps":["「しど」はこの語「支度」の標準的な読みではありません。「支度（したく）」は、必要なものを整えて準備すること。","「ささえど」はこの語「支度」の標準的な読みではありません。「支度（したく）」は、必要なものを整えて準備すること。","「支度」の正しい読みは「したく」です。「支度（したく）」は、必要なものを整えて準備すること。","「してい」はこの語「支度」の標準的な読みではありません。「支度（したく）」は、必要なものを整えて準備すること。"],"summary":"「支度（したく）」は、必要なものを整えて準備すること。文の意味を確認しながら、熟語として定着した読みを選ぶことがポイントです。","si_word":"සූදානම් වීම / පිළියෙළ කිරීම (支度・したく)","si_sent":"පිටත් වීමට පෙර, ගමන සඳහා සූදානම් වී තබමි.","si_exp":"「支度（したく）」 යනු අවශ්‍ය දේවල් පිළියෙළ කර සූදානම් වීමයි."},{"id":"0002","no":2,"cat":"漢字読み","diff":"基礎","inst":"次の文の【窓口】の読み方として最も適切なものを選んでください。","sent":"申込書は一階の【窓口】に出してください。","choices":["まどぐち","そうぐち","まどくち","そうこう"],"ans":0,"exps":["「窓口」の正しい読みは「まどぐち」です。「窓口（まどぐち）」は、受付や手続を行う場所を表す。","「そうぐち」はこの語「窓口」の標準的な読みではありません。「窓口（まどぐち）」は、受付や手続を行う場所を表す。","「まどくち」はこの語「窓口」の標準的な読みではありません。「窓口（まどぐち）」は、受付や手続を行う場所を表す。","「そうこう」はこの語「窓口」の標準的な読みではありません。「窓口（まどぐち）」は、受付や手続を行う場所を表す。"],"summary":"「窓口（まどぐち）」は、受付や手続を行う場所を表す。文の意味を確認しながら、熟語として定着した読みを選ぶことがポイントです。","si_word":"කවුළුව / පිළිගැනීමේ කවුන්ටරය (窓口・まどぐち)","si_sent":"අයදුම්පත පළමු මහලේ කවුළුවට භාර දෙන්න.","si_exp":"「窓口（まどぐち）」 යනු අයදුම්පත් භාරගැනීම හෝ කටයුතු සිදුකරන කවුළුවයි."},{"id":"0003","no":3,"cat":"漢字読み","diff":"基礎","inst":"次の文の【途中】の読み方として最も適切なものを選んでください。","sent":"駅へ行く【途中】で雨が降り始めました。","choices":["とちゅう","みちなか","とじゅう","どうちゅう"],"ans":0,"exps":["「途中」の正しい読みは「とちゅう」です。「途中（とちゅう）」は、目的地や物事の終わりに達するまでの間を表す。","「みちなか」はこの語「途中」の標準的な読みではありません。「途中（とちゅう）」は、目的地や物事の終わりに達するまでの間を表す。","「とじゅう」はこの語「途中」の標準的な読みではありません。「途中（とちゅう）」は、目的地や物事の終わりに達するまでの間を表す。","「どうちゅう」はこの語「途中」の標準的な読みではありません。「途中（とちゅう）」は、目的地や物事の終わりに達するまでの間を表す。"],"summary":"「途中（とちゅう）」は、目的地や物事の終わりに達するまでの間を表す。文の意味を確認しながら、熟語として定着した読みを選ぶことがポイントです。","si_word":"අතරමගදී / යන අතරතුර (途中・とちゅう)","si_sent":"දුම්රිය ස්ථානයට යන අතරමගදී වැස්ස පටන් ගත්තේය.","si_exp":"「途中（とちゅう）」 යනු ගමනාන්තයට හෝ කාර්යයේ අවසානයට ළඟා වීමට පෙර අතරමැදි කාලයයි."},{"id":"0004","no":4,"cat":"漢字読み","diff":"標準","inst":"次の文の【確か】の読み方として最も適切なものを選んでください。","sent":"彼が来るかどうかは【確か】ではありません。","choices":["かくか","たしかく","たしか","かしか"],"ans":2,"exps":["「かくか」はこの語「確か」の標準的な読みではありません。「確か（たしか）」は、間違いないこと、または記憶がほぼ間違いないことを表す。","「たしかく」はこの語「確か」の標準的な読みではありません。「確か（たしか）」は、間違いないこと、または記憶がほぼ間違いないことを表す。","「確か」の正しい読みは「たしか」です。「確か（たしか）」は、間違いないこと、または記憶がほぼ間違いないことを表す。","「かしか」はこの語「確か」の標準的な読みではありません。「確か（たしか）」は、間違いないこと、または記憶がほぼ間違いないことを表す。"],"summary":"「確か（たしか）」は、間違いないこと、または記憶がほぼ間違いないことを表す。文の意味を確認しながら、熟語として定着した読みを選ぶことがポイントです。","si_word":"ස්ථිර / නිශ්චිත (確か・たしか)","si_sent":"ඔහු පැමිණේද නැද්ද යන්න ස්ථිර නැත.","si_exp":"「確か（たしか）」 යනු වැරැද්දක් නොමැති බව හෝ මතකය බොහෝ දුරට නිවැරදි බවයි."},{"id":"0005","no":5,"cat":"漢字読み","diff":"応用","inst":"次の文の【続ける】の読み方として最も適切なものを選んでください。","sent":"毎日少しずつ勉強を【続ける】ことが大切です。","choices":["ぞくける","つづける","つずける","つつける"],"ans":1,"exps":["「ぞくける」はこの語「続ける」の標準的な読みではありません。「続ける（つづける）」は、中断せず同じ行為を行うこと。","「続ける」の正しい読みは「つづける」です。「続ける（つづける）」は、中断せず同じ行為を行うこと。","「つずける」はこの語「続ける」の標準的な読みではありません。「続ける（つづける）」は、中断せず同じ行為を行うこと。","「つつける」はこの語「続ける」の標準的な読みではありません。「続ける（つづける）」は、中断せず同じ行為を行うこと。"],"summary":"「続ける（つづける）」は、中断せず同じ行為を行うこと。文の意味を確認しながら、熟語として定着した読みを選ぶことがポイントです。","si_word":"දිගටම කරගෙන යනවා (続ける・つづける)","si_sent":"දිනපතා ටික ටික ඉගෙනීම දිගටම කරගෙන යාම වැදගත්ය.","si_exp":"「続ける（つづける）」 යනු නොකඩවා එකම කාර්යය දිගටම සිදු කිරීමයි."},{"id":"0006","no":6,"cat":"漢字読み","diff":"標準","inst":"次の文の【深い】の読み方として最も適切なものを選んでください。","sent":"この川は見た目より【深い】ので、入らないでください。","choices":["しんい","ふかい","ぶかい","ふけい"],"ans":1,"exps":["「しんい」はこの語「深い」の標準的な読みではありません。「深い（ふかい）」は、表面から底までの距離が大きいことを表す。","「深い」の正しい読みは「ふかい」です。「深い（ふかい）」は、表面から底までの距離が大きいことを表す。","「ぶかい」はこの語「深い」の標準的な読みではありません。「深い（ふかい）」は、表面から底までの距離が大きいことを表す。","「ふけい」はこの語「深い」の標準的な読みではありません。「深い（ふかい）」は、表面から底までの距離が大きいことを表す。"],"summary":"「深い（ふかい）」は、表面から底までの距離が大きいことを表す。文の意味を確認しながら、熟語として定着した読みを選ぶことがポイントです。","si_word":"ගැඹුරු (深い・ふかい)","si_sent":"මේ ගඟ පෙනෙනවාට වඩා ගැඹුරු නිසා ඇතුළට බසින්න එපා.","si_exp":"「深い（ふかい）」 යනු මතුපිට සිට පතුල දක්වා දුර වැඩි බව (ගැඹුරු බව) දක්වයි."},{"id":"0035","no":35,"cat":"表記","diff":"標準","inst":"次の文の【きぼう】を漢字で書くとき、最も適切なものを選んでください。","sent":"将来は日本で働きたいという【きぼう】があります。","choices":["希忘","期望","希望","規望"],"ans":2,"exps":["「希忘」は「きぼう」の正しい漢字表記ではありません。「希望」は、実現してほしいと願うこと。","「期望」は「きぼう」の正しい漢字表記ではありません。「希望」は、実現してほしいと願うこと。","「きぼう」は文中では「希望」と書きます。「希望」は、実現してほしいと願うこと。","「規望」は「きぼう」の正しい漢字表記ではありません。「希望」は、実現してほしいと願うこと。"],"summary":"「希望」は、実現してほしいと願うこと。同音・類似字に惑わされず、語全体の意味と結び付けて表記を判断します。","si_word":"බලාපොරොත්තුව / ආශාව (希望・きぼう)","si_sent":"අනාගතයේදී ජපානයේ රැකියාවක් කිරීමේ බලාපොරොත්තුවක් මට ඇත.","si_exp":"「希望（きぼう）」 යනු යමක් ඉටු වේවා යැයි ප්‍රාර්ථනා කිරීම හෝ බලාපොරොත්තු වීමයි."},{"id":"0036","no":36,"cat":"表記","diff":"基礎","inst":"次の文の【よてい】を漢字で書くとき、最も適切なものを選んでください。","sent":"来週の会議の【よてい】を確認してください。","choices":["予程","余定","予定","予訂"],"ans":2,"exps":["「予程」は「よてい」の正しい漢字表記ではありません。「予定」は、これから行うことを前もって決めること。","「余定」は「よてい」の正しい漢字表記ではありません。「予定」は、これから行うことを前もって決めること。","「よてい」は文中では「予定」と書きます。「予定」は、これから行うことを前もって決めること。","「予訂」は「よてい」の正しい漢字表記ではありません。「予定」は、これから行うことを前もって決めること。"],"summary":"「予定」は、これから行うことを前もって決めること。同音・類似字に惑わされず、語全体の意味と結び付けて表記を判断します。","si_word":"සැලසුම / කාලසටහන (予定・よてい)","si_sent":"ලබන සතියේ රැස්වීමේ කාලසටහන (සැලසුම) පරීක්ෂා කරන්න.","si_exp":"「予定（よてい）」 යනු ඉදිරියේදී සිදු කිරීමට නියමිත දේ කල්තියා තීරණය කර තිබීමයි."},{"id":"0037","no":37,"cat":"表記","diff":"応用","inst":"次の文の【じゅんび】を漢字で書くとき、最も適切なものを選んでください。","sent":"出発の【じゅんび】はもうできましたか。","choices":["順備","準備","準美","純備"],"ans":1,"exps":["「順備」は「じゅんび」の正しい漢字表記ではありません。「準備」は、必要なものを前もって整えること。","「じゅんび」は文中では「準備」と書きます。「準備」は、必要なものを前もって整えること。","「準美」は「じゅんび」の正しい漢字表記ではありません。「準備」は、必要なものを前もって整えること。","「純備」は「じゅんび」の正しい漢字表記ではありません。「準備」は、必要なものを前もって整えること。"],"summary":"「準備」は、必要なものを前もって整えること。同音・類似字に惑わされず、語全体の意味と結び付けて表記を判断します。","si_word":"සූදානම (準備・じゅんび)","si_sent":"පිටත් වීම සඳහා සූදානම දැන් අවසන්ද?","si_exp":"「準備（じゅんび）」 යනු අවශ්‍ය දේවල් කල්තියා සූදානම් කර තැබීමයි."},{"id":"0038","no":38,"cat":"表記","diff":"標準","inst":"次の文の【せいかつ】を漢字で書くとき、最も適切なものを選んでください。","sent":"留学してから、毎日の【せいかつ】が大きく変わりました。","choices":["生活","生括","成活","世活"],"ans":0,"exps":["「せいかつ」は文中では「生活」と書きます。「生活」は、日々暮らすことやその営み。","「生括」は「せいかつ」の正しい漢字表記ではありません。「生活」は、日々暮らすことやその営み。","「成活」は「せいかつ」の正しい漢字表記ではありません。「生活」は、日々暮らすことやその営み。","「世活」は「せいかつ」の正しい漢字表記ではありません。「生活」は、日々暮らすことやその営み。"],"summary":"「生活」は、日々暮らすことやその営み。同音・類似字に惑わされず、語全体の意味と結び付けて表記を判断します。","si_word":"ජීවිතය / දෛනික ජීවන රටාව (生活・せいかつ)","si_sent":"විදේශ අධ්‍යාපනයට පැමිණීමෙන් පසු, මගේ දෛනික ජීවිතය විශාල ලෙස වෙනස් විය.","si_exp":"「生活（せいかつ）」 යනු දිනපතා ජීවත් වීම සහ එහි කටයුතුයි."},{"id":"0039","no":39,"cat":"表記","diff":"基礎","inst":"次の文の【しっぱい】を漢字で書くとき、最も適切なものを選んでください。","sent":"一度の【しっぱい】だけであきらめないでください。","choices":["失排","失敗","矢敗","失配"],"ans":1,"exps":["「失排」は「しっぱい」の正しい漢字表記ではありません。「失敗」は、物事をうまく成し遂げられないこと。","「しっぱい」は文中では「失敗」と書きます。「失敗」は、物事をうまく成し遂げられないこと。","「矢敗」は「しっぱい」の正しい漢字表記ではありません。「失敗」は、物事をうまく成し遂げられないこと。","「失配」は「しっぱい」の正しい漢字表記ではありません。「失敗」は、物事をうまく成し遂げられないこと。"],"summary":"「失敗」は、物事をうまく成し遂げられないこと。同音・類似字に惑わされず、語全体の意味と結び付けて表記を判断します。","si_word":"අසාර්ථක වීම / වැරදීම (失敗・しっぱい)","si_sent":"එක් වරක් අසාර්ථක වූ පමණින් උත්සාහය අත්හරින්න එපා.","si_exp":"「失敗（しっぱい）」 යනු යම් කාර්යයක් සාර්ථකව නිම කිරීමට නොහැකි වීමයි."},{"id":"0040","no":40,"cat":"表記","diff":"標準","inst":"次の文の【たいせつ】を漢字で書くとき、最も適切なものを選んでください。","sent":"健康のためには睡眠も【たいせつ】です。","choices":["大節","大切","太切","大説"],"ans":1,"exps":["「大節」は「たいせつ」の正しい漢字表記ではありません。「大切」は、重要で、粗末に扱えないこと。","「たいせつ」は文中では「大切」と書きます。「大切」は、重要で、粗末に扱えないこと。","「太切」は「たいせつ」の正しい漢字表記ではありません。「大切」は、重要で、粗末に扱えないこと。","「大説」は「たいせつ」の正しい漢字表記ではありません。「大切」は、重要で、粗末に扱えないこと。"],"summary":"「大切」は、重要で、粗末に扱えないこと。同音・類似字に惑わされず、語全体の意味と結び付けて表記を判断します。","si_word":"වැදගත් / වටිනා (大切・たいせつ)","si_sent":"සෞඛ්‍යය සඳහා නින්දද ඉතා වැදගත්ය.","si_exp":"「大切（たいせつ）」 යනු ඉතා වැදගත් සහ නොසලකා හැරිය නොහැකි බවයි."},{"id":"0061","no":61,"cat":"文脈規定","diff":"標準","inst":"次の文の【　】に入るものとして最も適切なものを選んでください。","sent":"図書館では【　】話してください。","choices":["静かで","静かな","静かに","静かだ"],"ans":2,"exps":["「静かで」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「静かだ」を動詞「話す」にかけるときは連用形「静かに」を使う。","「静かな」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「静かだ」を動詞「話す」にかけるときは連用形「静かに」を使う。","ナ形容詞「静かだ」を動詞「話す」にかけるときは連用形「静かに」を使う。","「静かだ」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「静かだ」を動詞「話す」にかけるときは連用形「静かに」を使う。"],"summary":"ナ形容詞「静かだ」を動詞「話す」にかけるときは連用形「静かに」を使う。語の意味だけでなく、後続語との文法的なつながりや自動詞・他動詞の対応を確認します。","si_word":"නිශ්ශබ්දව (静かに)","si_sent":"පුස්තකාලයේදී නිශ්ශබ්දව කතා කරන්න.","si_exp":"「静かだ」 (නා-විශේෂණය) 「話す」 ක්‍රියා පදයට සම්බන්ධ කරන විට 「静かに」 ලෙස භාවිතා කරයි."},{"id":"0062","no":62,"cat":"文脈規定","diff":"応用","inst":"次の文の【　】に入るものとして最も適切なものを選んでください。","sent":"海外旅行にはパスポートが【　】。","choices":["必要に","必要です","必要な","必要で"],"ans":1,"exps":["「必要に」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「必要だ」を文末で丁寧に述べるときは「必要です」が自然。","ナ形容詞「必要だ」を文末で丁寧に述べるときは「必要です」が自然。","「必要な」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「必要だ」を文末で丁寧に述べるときは「必要です」が自然。","「必要で」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「必要だ」を文末で丁寧に述べるときは「必要です」が自然。"],"summary":"ナ形容詞「必要だ」を文末で丁寧に述べるときは「必要です」が自然。語の意味だけでなく、後続語との文法的なつながりや自動詞・他動詞の対応を確認します。","si_word":"අවශ්‍යයි (必要です)","si_sent":"විදේශ ගමන් සඳහා විදේශ ගමන් බලපත්‍රය (පාස්පෝට්) අවශ්‍යයි.","si_exp":"「必要だ」 යන්න වාක්‍යය අවසානයේ විනීතව ප්‍රකාශ කරන විට 「必要です」 භාවිතා කිරීම ස්වාභාවිකය."},{"id":"0063","no":63,"cat":"文脈規定","diff":"標準","inst":"次の文の【　】に入るものとして最も適切なものを選んでください。","sent":"店員がとても【　】説明してくれました。","choices":["丁寧な","丁寧で","丁寧に","丁寧だ"],"ans":2,"exps":["「丁寧な」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「丁寧だ」が動詞「説明する」を修飾するので「丁寧に」とする。","「丁寧で」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「丁寧だ」が動詞「説明する」を修飾するので「丁寧に」とする。","ナ形容詞「丁寧だ」が動詞「説明する」を修飾するので「丁寧に」とする。","「丁寧だ」はこの文の品詞・活用・自他の関係に合いません。ナ形容詞「丁寧だ」が動詞「説明する」を修飾するので「丁寧に」とする。"],"summary":"ナ形容詞「丁寧だ」が動詞「説明する」を修飾するので「丁寧に」とする。語の意味だけでなく、後続語との文法的なつながりや自動詞・他動詞の対応を確認します。","si_word":"ආචාරශීලීව / හොඳින් පැහැදිලිව (丁寧に)","si_sent":"වෙළඳසැල් සේවකයා ඉතා ආචාරශීලීව (හොඳින්) පැහැදිලි කර දුන්නේය.","si_exp":"「丁寧だ」 (නා-විශේෂණය) 「説明する」 ක්‍රියා පදය විස්තර කරන නිසා 「丁寧に」 ලෙස යෙදේ."},{"id":"0064","no":64,"cat":"文脈規定","diff":"標準","inst":"次の文の【　】に入るものとして最も適切なものを選んでください。","sent":"旅行のいちばんの【　】は、現地の料理を食べることです。","choices":["楽しく","楽しむ","楽しみ","楽しい"],"ans":2,"exps":["「楽しく」はこの文の品詞・活用・自他の関係に合いません。この文では「いちばんの」に続いて名詞が必要なので「楽しみ」が適切。","「楽しむ」はこの文の品詞・活用・自他の関係に合いません。この文では「いちばんの」に続いて名詞が必要なので「楽しみ」が適切。","この文では「いちばんの」に続いて名詞が必要なので「楽しみ」が適切。","「楽しい」はこの文の品詞・活用・自他の関係に合いません。この文では「いちばんの」に続いて名詞が必要なので「楽しみ」が適切。"],"summary":"この文では「いちばんの」に続いて名詞が必要なので「楽しみ」が適切。語の意味だけでなく、後続語との文法的なつながりや自動詞・他動詞の対応を確認します。","si_word":"සතුට / බලාපොරොත්තුවෙන් සිටින දේ (楽しみ)","si_sent":"ගමනේ ලොකුම සතුට වන්නේ එම ප්‍රදේශයේ කෑම රස බැලීමයි.","si_exp":"「いちばんの」 ට පසුව නාම පදයක් අවශ්‍ය බැවින් 「楽しみ」 යන්න නිවැරදි වේ."},{"id":"0065","no":65,"cat":"文脈規定","diff":"基礎","inst":"次の文の【　】に入るものとして最も適切なものを選んでください。","sent":"会社は来年、外国人社員を【　】予定です。","choices":["増えて","増える","増やす","増えた"],"ans":2,"exps":["「増えて」はこの文の品詞・活用・自他の関係に合いません。会社が社員の数を意図的に多くするので他動詞「増やす」を使う。","「増える」はこの文の品詞・活用・自他の関係に合いません。会社が社員の数を意図的に多くするので他動詞「増やす」を使う。","会社が社員の数を意図的に多くするので他動詞「増やす」を使う。","「増えた」はこの文の品詞・活用・自他の関係に合いません。会社が社員の数を意図的に多くするので他動詞「増やす」を使う。"],"summary":"会社が社員の数を意図的に多くするので他動詞「増やす」を使う。語の意味だけでなく、後続語との文法的なつながりや自動詞・他動詞の対応を確認します。","si_word":"වැඩි කරනවා (増やす・他動詞)","si_sent":"සමාගම ලබන වසරේ විදේශීය සේවකයින් සංඛ්‍යාව වැඩි කිරීමට සැලසුම් කරයි.","si_exp":"සමාගම විසින් සේවක සංඛ්‍යාව හිතාමතාම වැඩි කරන නිසා සකර්මක ක්‍රියාව (他動詞) වන 「増やす」 භාවිතා කරයි."},{"id":"0066","no":66,"cat":"文脈規定","diff":"標準","inst":"次の文の【　】に入るものとして最も適切なものを選んでください。","sent":"会議の日程が来週の月曜日に【　】。","choices":["決まりました","決めています","決めさせました","決めました"],"ans":0,"exps":["「日程が」と「が」がついているので、日程が自然に決定したことを表す自動詞「決まる」を使い「決まりました」とする。「決める」は「（人が）日程を決める」のように「を」をとる他動詞。","「決めています」は他動詞「決める」の形なので、「日程が〜」の文には合いません。「（人が）日程を決める」のように「を」と一緒に使います。","「決めさせました」は他動詞「決める」の形なので、「日程が〜」の文には合いません。「（人が）日程を決める」のように「を」と一緒に使います。","「決めました」は他動詞「決める」の形なので、「日程が〜」の文には合いません。「（人が）日程を決める」のように「を」と一緒に使います。"],"summary":"「〜が決まる（自動詞）」と「〜を決める（他動詞）」の区別がポイント。助詞「が」「を」を見て、自動詞か他動詞かを判断します。","si_word":"තීරණය විය (決まりました・自動詞)","si_sent":"රැස්වීමේ දිනය ලබන සතියේ සඳුදාට තීරණය විය.","si_exp":"「日程」 (කාලසටහන) තීරණය වී ඇති තත්ත්වය දැක්වීමට අකර්මක ක්‍රියාව (自動詞) වන 「決まる」 හි අතීත රූපය 「決まりました」 සුදුසුය."},{"id":"0108","no":108,"cat":"言い換え類義","diff":"標準","inst":"次の文の【たまたま】に最も近い意味を選んでください。","sent":"駅で【たまたま】高校時代の友達に会った。","choices":["約束どおりに","何度も","偶然に","急いで"],"ans":2,"exps":["「約束どおりに」では文の意味に合いません。「たまたま」は、予定していなかったことが偶然起こる様子。","「何度も」では文の意味に合いません。「たまたま」は、予定していなかったことが偶然起こる様子。","文中の「たまたま」は「偶然に」という意味で使われています。「たまたま」は、予定していなかったことが偶然起こる様子。","「急いで」では文の意味に合いません。「たまたま」は、予定していなかったことが偶然起こる様子。"],"summary":"「たまたま」は、予定していなかったことが偶然起こる様子。JLPTでは、辞書的な意味だけでなく、文中でどの意味が成立するかを判断することが重要です。","si_word":"අහම්බෙන් (たまたま ＝ 偶然に)","si_sent":"දුම්රිය ස්ථානයේදී අහම්බෙන් උසස් පාසලේ මිතුරෙකු හමු විය.","si_exp":"「たまたま」 යනු සැලසුම් නොකළ දෙයක් අහම්බෙන් (偶然に) සිදු වීමයි."},{"id":"0109","no":109,"cat":"言い換え類義","diff":"基礎","inst":"次の文の【かなり】に最も近い意味を選んでください。","sent":"この店の料理は【かなり】辛いので、辛い物が苦手な人は注意してください。","choices":["少しだけ","まったく","だいたい同じ","程度が相当に高い"],"ans":3,"exps":["「少しだけ」では文の意味に合いません。「かなり」は、程度が普通より相当に高いことを表す。","「まったく」では文の意味に合いません。「かなり」は、程度が普通より相当に高いことを表す。","「だいたい同じ」では文の意味に合いません。「かなり」は、程度が普通より相当に高いことを表す。","文中の「かなり」は「程度が相当に高い」という意味で使われています。「かなり」は、程度が普通より相当に高いことを表す。"],"summary":"「かなり」は、程度が普通より相当に高いことを表す。JLPTでは、辞書的な意味だけでなく、文中でどの意味が成立するかを判断することが重要です。","si_word":"සෑහෙන / ඉතා (かなり ＝ 程度が相当に高い)","si_sent":"මේ කඩේ කෑම සෑහෙන සැර නිසා, සැර කෑමට අකමැති අය සැලකිලිමත් වන්න.","si_exp":"「かなり」 යනු සාමාන්‍ය ප්‍රමාණයට වඩා සෑහෙන ඉහළ මට්ටමක පැවතීමයි."},{"id":"0110","no":110,"cat":"言い換え類義","diff":"応用","inst":"次の文の【そろそろ】に最も近い意味を選んでください。","sent":"もう10時です。【そろそろ】帰りましょう。","choices":["絶対に","すぐに走って","何度も繰り返して","ちょうどよい時期が近づいたので"],"ans":3,"exps":["「絶対に」では文の意味に合いません。「そろそろ」は、ある行動を始めるのに適した時が近づいた様子。","「すぐに走って」では文の意味に合いません。「そろそろ」は、ある行動を始めるのに適した時が近づいた様子。","「何度も繰り返して」では文の意味に合いません。「そろそろ」は、ある行動を始めるのに適した時が近づいた様子。","文中の「そろそろ」は「ちょうどよい時期が近づいたので」という意味で使われています。「そろそろ」は、ある行動を始めるのに適した時が近づいた様子。"],"summary":"「そろそろ」は、ある行動を始めるのに適した時が近づいた様子。JLPTでは、辞書的な意味だけでなく、文中でどの意味が成立するかを判断することが重要です。","si_word":"දැන් ඉතින් / වෙලාව හරි (そろそろ ＝ ちょうどよい時期が近づいたので)","si_sent":"දැන් රාත්‍රී 10යි. දැන් ඉතින් ගෙදර යමු.","si_exp":"「そろそろ」 යනු යම් ක්‍රියාවක් ආරම්භ කිරීමට සුදුසු වෙලාව ළඟා වී ඇති බව දක්වයි."},{"id":"0111","no":111,"cat":"言い換え類義","diff":"基礎","inst":"次の文の【やっと】に最も近い意味を選んでください。","sent":"三時間待って、【やっと】バスが来た。","choices":["長く待った末にようやく","予定より早く","簡単に","偶然"],"ans":0,"exps":["文中の「やっと」は「長く待った末にようやく」という意味で使われています。「やっと」は、時間や苦労を経て目的の状態に達する様子。","「予定より早く」では文の意味に合いません。「やっと」は、時間や苦労を経て目的の状態に達する様子。","「簡単に」では文の意味に合いません。「やっと」は、時間や苦労を経て目的の状態に達する様子。","「偶然」では文の意味に合いません。「やっと」は、時間や苦労を経て目的の状態に達する様子。"],"summary":"「やっと」は、時間や苦労を経て目的の状態に達する様子。JLPTでは、辞書的な意味だけでなく、文中でどの意味が成立するかを判断することが重要です。","si_word":"අන්තිමේදී / අමාරුවෙන් (やっと ＝ 長く待った末にようやく)","si_sent":"පැය තුනක් බලා සිට, අන්තිමේදී බස් රථය පැමිණියේය.","si_exp":"「やっと」 යනු බොහෝ වේලාවක් හෝ වෙහෙසක් දැරීමෙන් පසු බලාපොරොත්තු වූ තත්ත්වයට ළඟා වීමයි."},{"id":"0112","no":112,"cat":"言い換え類義","diff":"応用","inst":"次の文の【きちんと】に最も近い意味を選んでください。","sent":"書類は名前まで【きちんと】書いてください。","choices":["小さな声で","正しく整った状態で","急に","適当に"],"ans":1,"exps":["「小さな声で」では文の意味に合いません。「きちんと」は、乱れや不足がなく正確・整然としている様子。","文中の「きちんと」は「正しく整った状態で」という意味で使われています。「きちんと」は、乱れや不足がなく正確・整然としている様子。","「急に」では文の意味に合いません。「きちんと」は、乱れや不足がなく正確・整然としている様子。","「適当に」では文の意味に合いません。「きちんと」は、乱れや不足がなく正確・整然としている様子。"],"summary":"「きちんと」は、乱れや不足がなく正確・整然としている様子。JLPTでは、辞書的な意味だけでなく、文中でどの意味が成立するかを判断することが重要です。","si_word":"නිවැරදිව / පිළිවෙලට (きちんと ＝ 正しく整った状態で)","si_sent":"ලේඛනයේ නම දක්වාම නිවැරදිව පිළිවෙලට ලියන්න.","si_exp":"「きちんと」 යනු අඩුපාඩුවක් හෝ අවුලක් නොමැතිව නිවැරදිව හා පිළිවෙලට තිබෙන ආකාරයයි."},{"id":"0113","no":113,"cat":"言い換え類義","diff":"基礎","inst":"次の文の【ぐっすり】に最も近い意味を選んでください。","sent":"昨日は疲れていたので、朝まで【ぐっすり】眠った。","choices":["何度も目を覚ましながら","短い時間だけ","ほとんど眠らず","深くよく"],"ans":3,"exps":["「何度も目を覚ましながら」では文の意味に合いません。「ぐっすり」は、途中で目を覚まさないほど深く眠る様子。","「短い時間だけ」では文の意味に合いません。「ぐっすり」は、途中で目を覚まさないほど深く眠る様子。","「ほとんど眠らず」では文の意味に合いません。「ぐっすり」は、途中で目を覚まさないほど深く眠る様子。","文中の「ぐっすり」は「深くよく」という意味で使われています。「ぐっすり」は、途中で目を覚まさないほど深く眠る様子。"],"summary":"「ぐっすり」は、途中で目を覚まさないほど深く眠る様子。JLPTでは、辞書的な意味だけでなく、文中でどの意味が成立するかを判断することが重要です。","si_word":"තද නින්දෙන් / සුවසේ (ぐっすり ＝ 深くよく)","si_sent":"ඊයේ මහන්සි වී සිටි නිසා උදෑසන වන තුරුම තද නින්දෙන් නිදා ගත්තෙමි.","si_exp":"「ぐっすり」 යනු අතරමගදී නොඇහැරී ඉතා ගැඹුරින් සුවසේ නිදා ගැනීමයි."},{"id":"0129","no":129,"cat":"用法","diff":"応用","inst":"「うっかり」の使い方として最も適切なものを選んでください。","sent":"","choices":["財布を家にうっかり忘れてきました。","健康のため、私は毎朝うっかり30分歩いています。","この店は駅の前にうっかり建っています。","先生は大切な点をうっかり丁寧に説明しました。"],"ans":0,"exps":["適切です。「うっかり」はここでは注意が足りず、思わず失敗することという意味・用法で自然に使われています。","適切ではありません。文そのものは成立しますが、この文脈で「うっかり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「うっかり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「うっかり」を使うと意味の関係が不自然です。"],"summary":"「うっかり」の辞書的な意味だけでなく、どのような語や状況と自然に結び付くかを判断します。正答では、注意が足りず、思わず失敗することという用法が文脈に合っています。","si_word":"අවධානය මදිවී / අමතක වීමෙන් (うっかり)","si_sent":"【正答】 මුදල් පසුම්බිය ගෙදර අමතක වීමෙන් (うっかり) දමා ආවෙමි.","si_exp":"「うっかり」 යනු අවධානය අඩු වීම නිසා නොදැනුවත්වම වැරැද්දක් හෝ අමතක වීමක් සිදු වන අවස්ථාවලදී භාවිතා කරයි."},{"id":"0130","no":130,"cat":"用法","diff":"基礎","inst":"「すっかり」の使い方として最も適切なものを選んでください。","sent":"","choices":["薬を飲んで休んだら、熱はすっかり下がりました。","私は毎朝すっかり七時に起きています。","会議はすっかり午後三時から始まります。","このかばんはすっかり重いので持てません。"],"ans":0,"exps":["適切です。「すっかり」はここでは完全に、残らずという程度という意味・用法で自然に使われています。","適切ではありません。文そのものは成立しますが、この文脈で「すっかり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「すっかり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「すっかり」を使うと意味の関係が不自然です。"],"summary":"「すっかり」の辞書的な意味だけでなく、どのような語や状況と自然に結び付くかを判断します。正答では、完全に、残らずという程度という用法が文脈に合っています。","si_word":"සම්පූර්ණයෙන්ම (すっかり)","si_sent":"【正答】 බෙහෙත් බී විවේක ගත් පසු, උණ සම්පූර්ණයෙන්ම (すっかり) බැස ගියේය.","si_exp":"「すっかり」 යනු කිසිවක් ඉතිරි නොවී සම්පූර්ණයෙන්ම වෙනස් වී ඇති බව දැක්වීමට භාවිතා කරයි."},{"id":"0131","no":131,"cat":"用法","diff":"応用","inst":"「そっくり」の使い方として最も適切なものを選んでください。","sent":"","choices":["私は宿題をそっくり先生に提出しました。","電車は事故のためそっくり遅れました。","この兄弟は顔も話し方もそっくりです。","今日は昨日よりそっくり暑いです。"],"ans":2,"exps":["適切ではありません。文そのものは成立しますが、この文脈で「そっくり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「そっくり」を使うと意味の関係が不自然です。","適切です。「そっくり」はここでは二つのものが非常によく似ていることという意味・用法で自然に使われています。","適切ではありません。文そのものは成立しますが、この文脈で「そっくり」を使うと意味の関係が不自然です。"],"summary":"「そっくり」の辞書的な意味だけでなく、どのような語や状況と自然に結び付くかを判断します。正答では、二つのものが非常によく似ていることという用法が文脈に合っています。","si_word":"හරියටම සමාන / එක වගේම (そっくり)","si_sent":"【正答】 මේ සහෝදරයන් දෙදෙනාගේ මුහුණත් කතා කරන විදිහත් එක වගේම (そっくり) ය.","si_exp":"「そっくり」 යනු දෙදෙනෙකු හෝ දෙකක් ඉතා හොඳින් එකිනෙකට සමාන බව දැක්වීමට භාවිතා කරයි."},{"id":"0132","no":132,"cat":"用法","diff":"標準","inst":"「めったに」の使い方として最も適切なものを選んでください。","sent":"","choices":["駅前の店はめったに広くて便利です。","私は健康のため、めったに毎朝走っています。","この電車はめったに十分後に来ます。","この町では冬でもめったに雪が降りません。"],"ans":3,"exps":["適切ではありません。文そのものは成立しますが、この文脈で「めったに」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「めったに」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「めったに」を使うと意味の関係が不自然です。","適切です。「めったに」はここでは「〜ない」とともに、ほとんど起こらないことという意味・用法で自然に使われています。"],"summary":"「めったに」の辞書的な意味だけでなく、どのような語や状況と自然に結び付くかを判断します。正答では、「〜ない」とともに、ほとんど起こらないことという用法が文脈に合っています。","si_word":"කලාතුරකින්වත් 〜 නැත (めったに〜ない)","si_sent":"【正答】 මේ නගරයේ ශීත කාලයේදී පවා කලාතුරකින්වත් හිම වැටෙන්නේ නැත (めったに降りません).","si_exp":"「めったに」 යන්න සැමවිටම 「〜ない」 (නැත) සමඟ යෙදී, බොහෝ විට සිදු නොවන බව දක්වයි."},{"id":"0133","no":133,"cat":"用法","diff":"応用","inst":"「かなり」の使い方として最も適切なものを選んでください。","sent":"","choices":["この薬は一日かなり二回飲んでください。","私はかなり本を三冊買いました。","会議はかなり午後二時から始まります。","駅から学校まではかなり距離があります。"],"ans":3,"exps":["適切ではありません。文そのものは成立しますが、この文脈で「かなり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「かなり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「かなり」を使うと意味の関係が不自然です。","適切です。「かなり」はここでは程度が予想以上に大きいことという意味・用法で自然に使われています。"],"summary":"「かなり」の辞書的な意味だけでなく、どのような語や状況と自然に結び付くかを判断します。正答では、程度が予想以上に大きいことという用法が文脈に合っています。","si_word":"සෑහෙන / බලාපොරොත්තු වූවාට වඩා වැඩි (かなり)","si_sent":"【正答】 දුම්රිය ස්ථානයේ සිට පාසල දක්වා සෑහෙන (かなり) දුරක් තිබේ.","si_exp":"「かなり」 යනු ප්‍රමාණය හෝ මට්ටම බලාපොරොත්තු වූවාට වඩා විශාල බව දැක්වීමට භාවිතා කරයි."},{"id":"0134","no":134,"cat":"用法","diff":"標準","inst":"「しっかり」の使い方として最も適切なものを選んでください。","sent":"","choices":["試験の前に、重要な文法をしっかり復習しました。","電車はしっかり五分遅れて到着しました。","この店は駅からしっかり徒歩三分です。","会議はしっかり三時に始まる予定です。"],"ans":0,"exps":["適切です。「しっかり」はここでは確実に、十分に行うことという意味・用法で自然に使われています。","適切ではありません。文そのものは成立しますが、この文脈で「しっかり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「しっかり」を使うと意味の関係が不自然です。","適切ではありません。文そのものは成立しますが、この文脈で「しっかり」を使うと意味の関係が不自然です。"],"summary":"「しっかり」の辞書的な意味だけでなく、どのような語や状況と自然に結び付くかを判断します。正答では、確実に、十分に行うことという用法が文脈に合っています。","si_word":"හොඳින් / ස්ථිරව (しっかり)","si_sent":"【正答】 විභාගයට පෙර වැදගත් ව්‍යාකරණ හොඳින් (しっかり) පුනරීක්ෂණය කළෙමි.","si_exp":"「しっかり」 යනු නිසැකවම, ප්‍රමාණවත් ලෙස හොඳින් කාර්යයක් සිදු කිරීම දැක්වීමට භාවිතා කරයි."}]</script>
+<script>
+(function(){
+'use strict';
+
+var KEY = 'jlpt-n3-vocab-v1';
+var SEED = JSON.parse(document.getElementById('seed').textContent);
+var CATLIST = [['all','全部'],['漢字読み','漢字読み'],['表記','表記'],['文脈規定','文脈規定'],['言い換え類義','言い換え類義'],['用法','用法']];
+var CATSHORT = {'漢字読み':'読み','表記':'表記','文脈規定':'文脈','言い換え類義':'類義','用法':'用法'};
+var DIFFLIST = [['all','すべて'],['基礎','基礎'],['標準','標準'],['応用','応用']];
+var SCOPELIST = [['all','すべて'],['todo','未習・まだ'],['known','覚えた'],['miss','間違えた問題']];
+var QCOUNTS = [['5','5問'],['10','10問'],['all','全問']];
+var LABELS = ['ア','イ','ウ','エ'];
+
+/* ---------- storage ---------- */
+var P = {status:{}, miss:{}, stats:{n:0,c:0}, added:[], log:[], exp:0, set:{cat:'all', diff:'all', scope:'all', order:'seq', qcount:'10', last:''}};
+var storeOk = true;
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){
+    var d = JSON.parse(raw);
+    if(d && typeof d === 'object'){
+      P.status = d.status || {};
+      P.miss = d.miss || {};
+      P.stats = d.stats || {n:0, c:0};
+      P.added = Array.isArray(d.added) ? d.added : [];
+      P.log = Array.isArray(d.log) ? d.log : [];
+      P.exp = typeof d.exp === 'number' ? d.exp : 0;
+      var s0 = d.set || {};
+      for(var key in P.set){ if(typeof s0[key] === 'string') P.set[key] = s0[key]; }
+    }
+  }
+}catch(e){ storeOk = false; }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(P)); }
+  catch(e){ if(storeOk){ storeOk = false; toast('ブラウザに保存できません。'); } }
+}
+
+/* ---------- helpers ---------- */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function highlightBrackets(s){
+  return esc(s).replace(/【([^】]*)】/g, '<span class="hl">【$1】</span>');
+}
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var tt;
+function toast(m){ var el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove('show'); }, 2600); }
+
+var items = [], byId = {};
+function rebuildItems(){
+  items = SEED.concat(P.added).map(function(o){ return Object.assign({}, o); });
+  byId = {};
+  items.forEach(function(it){ byId[it.id] = it; });
+}
+function stat(id){ return P.status[id] || ''; }
+function counts(list){
+  var k = 0, a = 0;
+  list.forEach(function(it){ var s = stat(it.id); if(s === 'k') k++; else if(s === 'a') a++; });
+  return {k:k, a:a, n:list.length};
+}
+function matches(it){
+  if(P.set.cat !== 'all' && it.cat !== P.set.cat) return false;
+  if(P.set.diff !== 'all' && it.diff !== P.set.diff) return false;
+  var sc = P.set.scope, s = stat(it.id);
+  if(sc === 'todo') return s !== 'k';
+  if(sc === 'known') return s === 'k';
+  if(sc === 'miss') return !!P.miss[it.id];
+  return true;
+}
+
+/* ---------- state ---------- */
+var S = {expText:'', sord:null, view:'study', deck:[], idx:0, revealed:false, quiz:null, confirm:null, addText:'', addMsg:null, dirty:false};
+
+function rebuildDeck(startId){
+  var list = items.filter(matches);
+  if(P.set.order === 'rand') shuffle(list);
+  S.deck = list.map(function(it){ return it.id; });
+  var want = startId || (P.set.order === 'seq' ? P.set.last : '');
+  var ix = want ? S.deck.indexOf(want) : -1;
+  S.idx = ix >= 0 ? ix : 0;
+  S.revealed = false;
+  S.dirty = false;
+}
+function setIdx(n){
+  S.idx = n; S.revealed = false;
+  var id = S.deck[n];
+  if(id && P.set.order === 'seq'){ P.set.last = id; save(); }
+}
+
+/* ---------- shared view parts ---------- */
+function filterBar(showOrder){
+  var h = '<div class="filters"><div class="chips" role="group" aria-label="分野で絞り込み">';
+  CATLIST.forEach(function(c){
+    h += '<button type="button" class="chip" data-act="cat" data-v="' + esc(c[0]) + '" aria-pressed="' + (P.set.cat === c[0]) + '">' + esc(c[1]) + '</button>';
+  });
+  h += '</div><div class="selrow">' +
+    '<div class="sel"><label for="diff">難易度</label><select id="diff" data-act="diff">';
+  DIFFLIST.forEach(function(d){ h += '<option value="' + esc(d[0]) + '"' + (P.set.diff === d[0] ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; });
+  h += '</select></div><div class="sel"><label for="scope">範囲</label><select id="scope" data-act="scope">';
+  SCOPELIST.forEach(function(s){ h += '<option value="' + esc(s[0]) + '"' + (P.set.scope === s[0] ? ' selected' : '') + '>' + esc(s[1]) + '</option>'; });
+  h += '</select></div>';
+  if(showOrder){
+    h += '<div class="sel"><label for="order">順番</label><select id="order" data-act="order">' +
+      '<option value="seq"' + (P.set.order === 'seq' ? ' selected' : '') + '>番号順</option>' +
+      '<option value="rand"' + (P.set.order === 'rand' ? ' selected' : '') + '>ランダム</option></select></div>';
+  }
+  h += '<span class="matchn">' + items.filter(matches).length + '問</span></div></div>';
+  return h;
+}
+function perm4(n){ var a = []; for(var i = 0; i < n; i++) a.push(i); return shuffle(a); }
+function studyPerm(it){
+  if(!S.sord || S.sord.id !== it.id) S.sord = {id:it.id, p:perm4(it.choices.length)};
+  return S.sord.p;
+}
+function explanationHtml(it, pm){
+  var h = '<dl class="facts">';
+  if(it.si_word || it.si_sent || it.si_exp){
+    h += '<div><dt>シンハラ語訳</dt><dd class="si-box" lang="si">' +
+      (it.si_word ? '<div class="si-word">' + esc(it.si_word) + '</div>' : '') +
+      (it.si_sent ? '<div class="si-sent">' + esc(it.si_sent) + '</div>' : '') +
+      (it.si_exp ? '<div class="si-exp">' + esc(it.si_exp) + '</div>' : '') +
+      '</dd></div>';
+  }
+  if(it.summary){
+    h += '<div><dt>総合解説</dt><dd>' + esc(it.summary) + '</dd></div>';
+  }
+  if(it.exps && it.exps.length){
+    h += '<div><dt>各選択肢の解説</dt><dd><ul class="explist">';
+    pm.forEach(function(oi, j){
+      var ex = it.exps[oi];
+      if(!ex) return;
+      h += '<li' + (oi === it.ans ? ' class="is-ans"' : '') + '><b>' + LABELS[j] + '：</b>' + esc(ex) + '</li>';
+    });
+    h += '</ul></dd></div>';
+  }
+  return h + '</dl>';
+}
+
+/* ---------- study ---------- */
+function viewStudy(){
+  var h = filterBar(true);
+  if(!S.deck.length){
+    return h + '<section class="card empty"><p>この条件に合う問題はありません。</p><button type="button" class="btn" data-act="clear-filter">条件をもどす</button></section>';
+  }
+  if(S.idx >= S.deck.length){
+    var c = counts(S.deck.map(function(id){ return byId[id]; }).filter(Boolean));
+    return h + '<section class="card done"><h2 class="h2">ここまでです</h2><p>' + S.deck.length + '問を見ました。覚えた ' + c.k + '問、まだ ' + c.a + '問。</p>' +
+      '<div class="row"><button type="button" class="btn primary" data-act="restart">最初からもう一度</button><button type="button" class="btn" data-act="review">未習・まだだけ復習</button></div></section>';
+  }
+  var it = byId[S.deck[S.idx]];
+  if(!it){ rebuildDeck(); return viewStudy(); }
+  var st = stat(it.id), open = S.revealed;
+  var badge = st === 'k' ? '<span class="badge ok">覚えた</span>' : st === 'a' ? '<span class="badge warn">まだ</span>' : '<span class="badge">未学習</span>';
+  var numStr = String(it.no).padStart(4, '0');
+
+  h += '<section class="card"><div class="card-top"><span>' + (S.idx + 1) + ' / ' + S.deck.length + '　No.' + numStr + '</span>' +
+    '<span class="badges"><span class="badge cat">' + esc(it.cat) + '</span><span class="badge">' + esc(it.diff) + '</span>' + badge + '</span></div>' +
+    '<button type="button" class="face" id="flip" data-act="flip" aria-expanded="' + open + '">' +
+      '<p class="inst">' + highlightBrackets(it.inst) + '</p>' +
+      (it.sent ? '<div class="sent">' + highlightBrackets(it.sent) + '</div>' : '') +
+      '<ul class="opt-preview">';
+  var pm = studyPerm(it);
+  pm.forEach(function(oi, j){
+    var isAns = open && oi === it.ans;
+    h += '<li' + (isAns ? ' class="is-ans"' : '') + '><span class="opt-k">' + LABELS[j] + '</span><span>' + esc(it.choices[oi]) + '</span></li>';
+  });
+  h += '</ul><span class="tap">' + (open ? 'タップして解説を閉じる' : 'タップして答え・解説を見る') + '</span></button>';
+  if(open){
+    h += '<div class="ans-banner">正答：' + LABELS[pm.indexOf(it.ans)] + '．' + esc(it.choices[it.ans]) + '</div>' + explanationHtml(it, pm);
+  }
+  h += '</section>' +
+    '<div class="pager"><button type="button" class="btn ghost" data-act="prev"' + (S.idx === 0 ? ' disabled' : '') + '>← 前へ</button>' +
+    '<button type="button" class="btn ghost" data-act="next">次へ →</button></div>' +
+    '<div class="actions"><button type="button" class="btn again" data-act="again">まだ</button><button type="button" class="btn known" data-act="known">覚えた</button></div>';
+  return h;
+}
+function mark(st){
+  var id = S.deck[S.idx]; if(!id) return;
+  P.status[id] = st; save();
+  setIdx(S.idx + 1);
+  render(S.idx < S.deck.length ? '#flip' : null);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- quiz ---------- */
+function quizPool(){ return items.filter(matches); }
+function buildQuiz(){
+  var pool = shuffle(quizPool());
+  var limit = P.set.qcount === 'all' ? pool.length : parseInt(P.set.qcount, 10) || 10;
+  var qs = pool.slice(0, limit).map(function(it){ return it.id; });
+  var pms = qs.map(function(id){ return perm4(byId[id].choices.length); });
+  S.quiz = {qs:qs, pms:pms, i:0, pick:null, sel:null, t0:Date.now(), log:[], score:0, wrong:[], done:false};
+}
+function viewQuiz(){
+  var q = S.quiz;
+  if(!q) return quizStart();
+  if(q.done) return quizResult();
+  return quizQuestion();
+}
+function quizStart(){
+  var n = quizPool().length;
+  var h = filterBar(false) + '<section class="card"><h2 class="h2">4択クイズ</h2>' +
+    '<div class="seg" role="group" aria-label="出題数">';
+  QCOUNTS.forEach(function(qc){
+    h += '<button type="button" class="chip" data-act="qcount" data-v="' + qc[0] + '" aria-pressed="' + (P.set.qcount === qc[0]) + '">' + qc[1] + '</button>';
+  });
+  h += '</div><p class="lead">本番と同じ4択（ア〜エ）で出題します。答えを<ruby>選<rt>えら</rt></ruby>んだら、<ruby>自信<rt>じしん</rt></ruby>（<ruby>自信<rt>じしん</rt></ruby>あり・<ruby>迷<rt>まよ</rt></ruby>った・<ruby>勘<rt>かん</rt></ruby>）を<ruby>押<rt>お</rt></ruby>します。そのあとに4つの答えのくわしい<ruby>解説<rt>かいせつ</rt></ruby>が出ます。答えの<ruby>順番<rt>じゅんばん</rt></ruby>は毎回<ruby>変<rt>か</rt></ruby>わります。</p>';
+  if(n === 0) h += '<p class="msg warn">この条件では出題できる問題がありません。分野・難易度・範囲を変えてください。</p>';
+  h += '<button type="button" class="btn primary" data-act="qstart"' + (n === 0 ? ' disabled' : '') + '>クイズを始める（条件に合う ' + n + ' 問）</button></section>';
+  return h;
+}
+function quizQuestion(){
+  var q = S.quiz, id = q.qs[q.i], it = byId[id], answered = q.pick !== null, pm = q.pms[q.i];
+  var ok = answered && pm[q.pick] === it.ans;
+  var ansJ = pm.indexOf(it.ans);
+  var numStr = String(it.no).padStart(4, '0');
+  var h = '<div class="qhead"><span>' + (q.i + 1) + ' / ' + q.qs.length + '</span>' +
+    '<div class="thin" role="presentation"><i style="width:' + Math.round(q.i / q.qs.length * 100) + '%;background:var(--accent)"></i></div>' +
+    '<span>正解 ' + q.score + '</span></div>' +
+    '<section class="card"><div class="card-top"><span>No.' + numStr + '</span>' +
+    '<span class="badges"><span class="badge cat">' + esc(it.cat) + '</span><span class="badge">' + esc(it.diff) + '</span></span></div>' +
+    '<p class="inst">' + highlightBrackets(it.inst) + '</p>' +
+    (it.sent ? '<div class="sent">' + highlightBrackets(it.sent) + '</div>' : '') +
+    '<ul class="choices">';
+  pm.forEach(function(oi, i){
+    var cls = 'choice', mk = '';
+    if(answered){
+      if(oi === it.ans){ cls += ' is-correct'; mk = '<span class="mark">✓ 正解</span>'; }
+      else if(i === q.pick){ cls += ' is-wrong'; mk = '<span class="mark">✕ あなたの答え</span>'; }
+    }else if(i === q.sel){ cls += ' is-sel'; mk = '<span class="mark">選択中</span>'; }
+    h += '<li><button type="button" class="' + cls + '" data-act="qchoice" data-i="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+      '<span class="n">' + LABELS[i] + '</span><span class="t">' + esc(it.choices[oi]) + '</span>' + mk + '</button></li>';
+  });
+  h += '</ul></section>';
+  if(!answered && q.sel !== null){
+    h += '<section class="card conf" id="confbox"><p>この答えの<ruby>自信<rt>じしん</rt></ruby>は？</p><div class="row">' +
+      '<button type="button" class="btn" data-act="qconf" data-v="あり"><ruby>自信<rt>じしん</rt></ruby>あり</button>' +
+      '<button type="button" class="btn" data-act="qconf" data-v="迷った"><ruby>迷<rt>まよ</rt></ruby>った</button>' +
+      '<button type="button" class="btn" data-act="qconf" data-v="勘"><ruby>勘<rt>かん</rt></ruby></button></div>' +
+      '<p class="note"><ruby>選<rt>えら</rt></ruby>び<ruby>直<rt>なお</rt></ruby>すときは、<ruby>別<rt>べつ</rt></ruby>の答えを<ruby>押<rt>お</rt></ruby>してください。</p></section>';
+  }
+  if(answered){
+    h += '<section class="card fb ' + (ok ? 'ok' : 'bad') + '"><h3>' + (ok ? '正解です' : 'ちがいます') + '</h3>' +
+      (ok ? '' : '<p>正しい答え：<b>' + LABELS[ansJ] + '．' + esc(it.choices[it.ans]) + '</b></p>') +
+      explanationHtml(it, pm) + '</section>' +
+      '<div class="actions one"><button type="button" class="btn primary" id="qnext" data-act="qnext">' + (q.i + 1 >= q.qs.length ? '結果を見る' : '次へ') + '</button></div>';
+  }
+  return h;
+}
+function select(i){
+  var q = S.quiz; if(!q || q.done || q.pick !== null) return;
+  if(!byId[q.qs[q.i]].choices[i]) return;
+  q.sel = i; render('#confbox button');
+}
+function answer(i, conf){
+  var q = S.quiz; if(!q || q.done || q.pick !== null) return;
+  var it = byId[q.qs[q.i]]; if(!it || !it.choices[i]) return;
+  q.pick = i;
+  var oi = q.pms[q.i][i];
+  var ok = (oi === it.ans);
+  var ent = {d:new Date().toISOString(), no:it.no, cat:it.cat, diff:it.diff, q:(it.sent || it.inst), right:it.choices[it.ans], picked:it.choices[oi],
+    ok:ok ? 1 : 0, conf:conf || '', sec:Math.round((Date.now() - q.t0) / 1000)};
+  q.log.push(ent); P.log.push(ent);
+  if(P.log.length > 2000){ var cut = P.log.length - 2000; P.log = P.log.slice(cut); P.exp = Math.max(0, P.exp - cut); }
+  P.stats.n++;
+  if(ok){ P.stats.c++; q.score++; delete P.miss[it.id]; }
+  else{ P.miss[it.id] = 1; q.wrong.push(it.id); }
+  S.dirty = true; save();
+  render('#qnext');
+}
+function quizResult(){
+  var q = S.quiz, total = q.qs.length;
+  var h = '<section class="card"><h2 class="h2">結果</h2><p class="score">' + q.score + '<small> / ' + total + '</small></p>' +
+    '<p class="lead" style="text-align:center">' + (q.score === total ? 'ぜんぶ正解です。すばらしい！' : q.score >= total * 0.7 ? 'よくできました。' : 'まちがえた問題をもう一度見てみましょう。') + '</p>';
+  if(q.wrong.length){
+    h += '<h3 class="h2">まちがえた問題</h3><ul class="wl">';
+    q.wrong.forEach(function(id){
+      var it = byId[id]; if(!it) return;
+      var numStr = String(it.no).padStart(4, '0');
+      h += '<li><div class="wtop"><span>No.' + numStr + '</span><span class="badge cat">' + esc(it.cat) + '</span></div>' +
+        '<div class="ws">' + esc(it.sent || it.inst) + '</div>' +
+        '<div class="wa">正答：' + esc(it.choices[it.ans]) + '</div>' +
+        (it.si_word ? '<div class="si" lang="si">' + esc(it.si_word) + '</div>' : '') + '</li>';
+    });
+    h += '</ul>';
+  }
+  h += exportBox(logText(q.log, 'クイズ結果'), 'この<ruby>結果<rt>けっか</rt></ruby>をコピー');
+  h += '<div class="row"><button type="button" class="btn primary" data-act="qstart">もう一度</button>' +
+    (Object.keys(P.miss).some(function(id){ return byId[id]; }) ? '<button type="button" class="btn" data-act="qmiss">間違えた問題だけ出題</button>' : '') +
+    '<button type="button" class="btn ghost" data-act="qback">条件を変える</button></div></section>';
+  return h;
+}
+
+/* ---------- add (CSV) ---------- */
+var TEMPLATE = '番号,分野,難易度,設問,例文,ア,イ,ウ,エ,正答,総合解説,ア解説,イ解説,ウ解説,エ解説,シンハラ語（語句）,シンハラ語（例文）,シンハラ語（解説）\n7,漢字読み,応用,次の文の【受付】の読み方として最も適切なものを選んでください。,病院に着いたら、まず【受付】で名前を書いてください。,うけつき,うけづけ,じゅふ,うけつけ,エ,「受付（うけつけ）」は、申込みや来訪者への対応をする場所・行為を表す。,標準的な読みではありません。,標準的な読みではありません。,標準的な読みではありません。,「受付」の正しい読みは「うけつけ」です。,පිළිගැනීමේ කවුන්ටරය (受付・うけつけ),රෝහලට පැමිණි විට පළමුව පිළිගැනීමේ කවුන්ටරයේ නම ලියන්න.,「受付（うけつけ）」 යනු ලියාපදිංචි කිරීම හෝ පැමිණෙන අය පිළිගන්නා ස්ථානයයි.';
+function parseDelim(text, d){
+  var rows = [], row = [], f = '', q = false, i, c;
+  text = text.replace(/^\uFEFF/, '');
+  for(i = 0; i < text.length; i++){
+    c = text.charAt(i);
+    if(q){
+      if(c === '"'){ if(text.charAt(i + 1) === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    }else if(c === '"' && f === ''){ q = true; }
+    else if(c === d){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && text.charAt(i + 1) === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    }else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function importCsv(text){
+  var lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(!lines.length) return {type:'warn', text:'貼り付ける内容がありません。', errs:[]};
+  var delim = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
+  var rows = parseDelim(text, delim).filter(function(r){ return r.some(function(c){ return c.trim(); }); });
+  var added = 0, dup = 0, errs = [];
+  var nextNo = items.reduce(function(m, it){ return Math.max(m, it.no || 0); }, 0) + 1;
+  var stamp = Date.now().toString(36);
+  rows.forEach(function(r, ix){
+    r = r.map(function(c){ return c.trim(); });
+    if(ix === 0 && (r[0] === '番号' || r[1] === '分野' || r[0] === 'No.')) return;
+    if(r.length < 10){ errs.push((ix + 1) + '行目：列が足りません（最低10列必要です）。'); return; }
+    var no = /^\d+$/.test(r[0]) ? parseInt(r[0], 10) : nextNo++;
+    var cat = r[1] || '漢字読み', diff = r[2] || '標準';
+    var inst = r[3], sent = r[4];
+    var choices = [r[5], r[6], r[7], r[8]];
+    var ansRaw = r[9];
+    var ansIdx = LABELS.indexOf(ansRaw);
+    if(ansIdx < 0 && /^[1-4]$/.test(ansRaw)) ansIdx = parseInt(ansRaw, 10) - 1;
+    if(!inst || choices.some(function(c){ return !c; }) || ansIdx < 0){
+      errs.push((ix + 1) + '行目：設問・4つの選択肢・正答（ア〜エまたは1〜4）を確認してください。');
+      return;
+    }
+    var exists = items.some(function(it){ return it.inst === inst && it.sent === sent; });
+    if(exists){ dup++; return; }
+    var item = {
+      id: 'u' + stamp + '-' + ix, no: no, cat: cat, diff: diff,
+      inst: inst, sent: sent, choices: choices, ans: ansIdx,
+      summary: r[10] || '',
+      exps: [r[11] || '', r[12] || '', r[13] || '', r[14] || ''],
+      si_word: r[15] || '',
+      si_sent: r[16] || '',
+      si_exp: r[17] || ''
+    };
+    P.added.push(item);
+    items.push(Object.assign({}, item));
+    byId[item.id] = items[items.length - 1];
+    added++;
+  });
+  if(added){ save(); S.dirty = true; }
+  var parts = [];
+  if(added) parts.push(added + '問を追加しました');
+  if(dup) parts.push(dup + '問は同じ問題がすでにあるため、とばしました');
+  if(errs.length) parts.push(errs.length + '行は追加できませんでした');
+  return {type: added ? 'ok' : 'warn', text: parts.join('。') + '。', errs: errs.slice(0, 6)};
+}
+function viewAdd(){
+  var n = P.added.length;
+  var h = '<section class="card"><h2 class="h2">問題を追加</h2>' +
+    '<p class="lead">CSVを貼り付けて「追加する」を押すと、問題が増えます。スプレッドシートからコピーした表もそのまま貼れます。</p>' +
+    '<p class="lead">列の順番：番号、分野、難易度、設問、例文、ア、イ、ウ、エ、正答（ア〜エ）、総合解説、ア〜エ解説、シンハラ語（語句・例文・解説・省略可）。</p>' +
+    '<div class="tpl" tabindex="0" aria-label="貼り付け例"><pre id="tpl">' + esc(TEMPLATE) + '</pre></div>' +
+    '<div class="row"><button type="button" class="btn" data-act="copytpl">例をコピー</button></div>' +
+    '<label class="fl" for="csv">ここに貼り付け</label>' +
+    '<textarea id="csv" spellcheck="false" placeholder="番号,分野,難易度,設問,例文,ア,イ,ウ,エ,正答,総合解説...">' + esc(S.addText) + '</textarea>' +
+    '<div class="row"><button type="button" class="btn primary" data-act="import">追加する</button><button type="button" class="btn ghost" data-act="clearcsv">貼り付けを消す</button></div>';
+  if(S.addMsg){
+    h += '<div class="msg ' + S.addMsg.type + '" role="status"><span>' + esc(S.addMsg.text) + '</span>';
+    if(S.addMsg.errs.length) h += '<ul>' + S.addMsg.errs.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
+    h += '</div>';
+  }
+  h += '</section><section class="card"><h2 class="h2">追加した問題（' + n + '問）</h2>';
+  if(!n){ h += '<p class="lead">まだありません。追加した問題は、学習・クイズ・進捗に入ります。</p>'; }
+  else{
+    h += '<div class="added">' + P.added.map(function(it){ return '<span>No.' + String(it.no).padStart(4, '0') + ' ' + esc(it.cat) + '</span>'; }).join('') + '</div>';
+    if(S.confirm === 'deladded'){
+      h += '<div class="msg warn"><p>追加した ' + n + '問と、その記録を削除します。元に戻せません。</p><div class="row" style="margin-top:10px"><button type="button" class="btn danger" data-act="deladded-yes">削除する</button><button type="button" class="btn" data-act="cancel">やめる</button></div></div>';
+    }else{
+      h += '<div class="row"><button type="button" class="btn danger" data-act="deladded">追加した問題をすべて削除</button></div>';
+    }
+  }
+  h += '</section>';
+  return h;
+}
+
+/* ---------- progress ---------- */
+function viewProgress(){
+  var c = counts(items), rest = c.n - c.k - c.a, pct = c.n ? Math.round(c.k / c.n * 100) : 0;
+  var h = '<section class="card"><h2 class="h2">覚えた数</h2>' +
+    '<div class="big"><b>' + c.k + '</b><span>/ ' + c.n + '問（' + pct + '%）</span></div>' +
+    '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + c.n + '" aria-valuenow="' + c.k + '" aria-label="覚えた問題の数">' +
+    '<i class="k" style="width:' + (c.n ? c.k / c.n * 100 : 0) + '%"></i><i class="a" style="width:' + (c.n ? c.a / c.n * 100 : 0) + '%"></i></div>' +
+    '<div class="legend"><span><span class="dot k"></span>覚えた <b>' + c.k + '</b></span><span><span class="dot a"></span>まだ <b>' + c.a + '</b></span><span><span class="dot"></span>未学習 <b>' + rest + '</b></span></div>' +
+    '<p class="note">' + (storeOk ? 'この記録は、このブラウザに保存されています。' : 'ブラウザに保存できないため、このページを閉じると記録が消えます。') + '</p></section>';
+
+  h += '<section class="card"><h2 class="h2">分野ごとの進み</h2>';
+  ['漢字読み','表記','文脈規定','言い換え類義','用法'].forEach(function(cat){
+    var list = items.filter(function(it){ return it.cat === cat; });
+    var cc = counts(list);
+    h += '<div class="prow"><div class="l"><span>' + esc(cat) + '</span><span>' + cc.k + ' / ' + cc.n + '</span></div>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cc.n + '" aria-valuenow="' + cc.k + '" aria-label="' + esc(cat) + 'の覚えた数"><i class="k" style="width:' + (cc.n ? cc.k / cc.n * 100 : 0) + '%"></i></div></div>';
+  });
+  h += '</section>';
+
+  var missN = Object.keys(P.miss).filter(function(id){ return byId[id]; }).length;
+  var rate = P.stats.n ? Math.round(P.stats.c / P.stats.n * 100) : 0;
+  h += '<section class="card"><h2 class="h2">クイズの記録</h2>' +
+    '<p>' + (P.stats.n ? P.stats.n + '問に答えて、' + P.stats.c + '問正解（' + rate + '%）。' : 'まだクイズに答えていません。') + '　間違えた問題：' + missN + '問</p>' +
+    (missN ? '<div class="row"><button type="button" class="btn" data-act="qmiss">間違えた問題をクイズする</button></div>' : '') + '</section>';
+
+  var newN = P.log.length - P.exp;
+  h += '<section class="card"><h2 class="h2"><ruby>記録<rt>きろく</rt></ruby>を送る</h2><p class="lead">クイズの<ruby>記録<rt>きろく</rt></ruby>（<ruby>選<rt>えら</rt></ruby>んだ答え・<ruby>自信<rt>じしん</rt></ruby>・時間）をコピーして、先生に送ります。</p>' +
+    '<p><ruby>記録<rt>きろく</rt></ruby> ' + P.log.length + '問（まだ送っていない<ruby>記録<rt>きろく</rt></ruby> ' + newN + '問）</p>' +
+    '<div class="row"><button type="button" class="btn primary" data-act="expnew"' + (newN ? '' : ' disabled') + '>まだ送っていない<ruby>記録<rt>きろく</rt></ruby>をコピー</button>' +
+    '<button type="button" class="btn" data-act="expall"' + (P.log.length ? '' : ' disabled') + '>全部コピー</button></div>' +
+    (S.expText ? exportBox(S.expText, 'もう一度コピー') : '') + '</section>';
+  h += '<section class="card"><h2 class="h2">問題マップ</h2><p class="lead">番号をタップすると、その問題の学習カードを開きます。</p><div class="map">';
+  items.forEach(function(it){
+    var s = stat(it.id);
+    var numStr = String(it.no).padStart(4, '0');
+    h += '<button type="button" class="cell' + (s ? ' ' + s : '') + '" data-act="go" data-id="' + esc(it.id) + '" aria-label="No.' + numStr + ' ' + esc(it.cat) + '（' + (s === 'k' ? '覚えた' : s === 'a' ? 'まだ' : '未学習') + '）">' +
+      '<span>' + numStr + '</span><small>' + esc(CATSHORT[it.cat] || it.cat) + '</small></button>';
+  });
+  h += '</div></section><section class="card"><h2 class="h2">記録のリセット</h2>';
+  if(S.confirm === 'reset'){
+    h += '<div class="msg warn"><p>覚えた・まだ・クイズの記録（送る前の記録も）をすべて消します。追加した問題は残ります。元に戻せません。</p><div class="row" style="margin-top:10px"><button type="button" class="btn danger" data-act="reset-yes">リセットする</button><button type="button" class="btn" data-act="cancel">やめる</button></div></div>';
+  }else{
+    h += '<div class="row"><button type="button" class="btn danger" data-act="reset">進捗をリセット</button></div>';
+  }
+  return h + '</section>';
+}
+
+/* ---------- render ---------- */
+function updateChrome(){
+  var c = counts(items);
+  $('#hk').textContent = c.k;
+  $('#ht').textContent = items.length;
+  $('#hbar').style.width = (c.n ? c.k / c.n * 100 : 0) + '%';
+  $('#sub').textContent = 'JLPT N3 文字・語彙 4択問題 ' + items.length + '問（5分野・シンハラ語訳付き）';
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function(b){
+    if(b.dataset.v === S.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+function render(focusSel){
+  var fn = {study:viewStudy, quiz:viewQuiz, add:viewAdd, progress:viewProgress}[S.view];
+  $('#view').innerHTML = fn();
+  updateChrome();
+  if(focusSel){ var el = $(focusSel); if(el) el.focus({preventScroll:true}); }
+}
+function afterFilter(){
+  save(); S.quiz = null; rebuildDeck(); render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!b || b.tagName === 'SELECT') return;
+  var act = b.dataset.act, v = b.dataset.v;
+  switch(act){
+    case 'tab':
+      S.view = v; S.confirm = null; S.expText = '';
+      if(v === 'study' && S.dirty) rebuildDeck();
+      render(); window.scrollTo(0, 0); break;
+    case 'cat': P.set.cat = v; afterFilter(); break;
+    case 'clear-filter': P.set.cat = 'all'; P.set.diff = 'all'; P.set.scope = 'all'; afterFilter(); break;
+    case 'flip': S.revealed = !S.revealed; render('#flip'); break;
+    case 'known': mark('k'); break;
+    case 'again': mark('a'); break;
+    case 'prev': if(S.idx > 0){ setIdx(S.idx - 1); render('#flip'); window.scrollTo(0, 0); } break;
+    case 'next': if(S.idx < S.deck.length){ setIdx(S.idx + 1); render(S.idx < S.deck.length ? '#flip' : null); window.scrollTo(0, 0); } break;
+    case 'restart': rebuildDeck(); S.idx = 0; render('#flip'); window.scrollTo(0, 0); break;
+    case 'review': P.set.scope = 'todo'; afterFilter(); window.scrollTo(0, 0); break;
+    case 'qcount': P.set.qcount = v; save(); S.quiz = null; render(); break;
+    case 'qstart': buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'qchoice': select(parseInt(b.dataset.i, 10)); break;
+    case 'qconf': if(S.quiz && S.quiz.sel !== null) answer(S.quiz.sel, v); break;
+    case 'copyexp': var ex = $('#exptext'); if(ex) copyText(ex.value, ex); break;
+    case 'expnew': case 'expall':
+      var part = act === 'expnew' ? P.log.slice(P.exp) : P.log;
+      S.expText = logText(part, act === 'expnew' ? '新しい記録' : '全記録');
+      P.exp = P.log.length; save(); render(); copyText(S.expText, $('#exptext')); break;
+    case 'qnext':
+      S.quiz.i++; S.quiz.pick = null; S.quiz.sel = null; S.quiz.t0 = Date.now();
+      if(S.quiz.i >= S.quiz.qs.length) S.quiz.done = true;
+      render(); window.scrollTo(0, 0); break;
+    case 'qmiss':
+      P.set.scope = 'miss'; P.set.cat = 'all'; P.set.diff = 'all'; save();
+      S.view = 'quiz'; buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'qback': S.quiz = null; render(); break;
+    case 'copytpl': copyTemplate(); break;
+    case 'clearcsv': S.addText = ''; S.addMsg = null; render('#csv'); break;
+    case 'import':
+      var ta = $('#csv'); if(ta) S.addText = ta.value;
+      S.addMsg = importCsv(S.addText);
+      if(S.addMsg.type === 'ok') S.addText = '';
+      render(); break;
+    case 'deladded': S.confirm = 'deladded'; render(); break;
+    case 'deladded-yes':
+      P.added.forEach(function(it){ delete P.status[it.id]; delete P.miss[it.id]; });
+      P.added = []; S.confirm = null; S.addMsg = null; S.quiz = null; save(); rebuildItems(); rebuildDeck(); render(); toast('追加した問題を削除しました。'); break;
+    case 'reset': S.confirm = 'reset'; render(); break;
+    case 'reset-yes':
+      P.status = {}; P.miss = {}; P.stats = {n:0, c:0}; P.log = []; P.exp = 0; P.set.last = ''; S.confirm = null; S.quiz = null; save(); rebuildDeck(); render(); toast('進捗をリセットしました。'); break;
+    case 'cancel': S.confirm = null; render(); break;
+    case 'go':
+      P.set.cat = 'all'; P.set.diff = 'all'; P.set.scope = 'all'; P.set.order = 'seq'; save();
+      S.view = 'study'; S.quiz = null; rebuildDeck(b.dataset.id); render('#flip'); window.scrollTo(0, 0); break;
+  }
+});
+document.addEventListener('change', function(e){
+  var t = e.target; if(!t || !t.dataset) return;
+  if(t.dataset.act === 'diff'){ P.set.diff = t.value; afterFilter(); $('#diff') && $('#diff').focus({preventScroll:true}); }
+  else if(t.dataset.act === 'scope'){ P.set.scope = t.value; afterFilter(); $('#scope') && $('#scope').focus({preventScroll:true}); }
+  else if(t.dataset.act === 'order'){ P.set.order = t.value; afterFilter(); $('#order') && $('#order').focus({preventScroll:true}); }
+});
+document.addEventListener('input', function(e){ if(e.target && e.target.id === 'csv') S.addText = e.target.value; });
+document.addEventListener('keydown', function(e){
+  var t = e.target;
+  if(t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) return;
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(S.view === 'study'){
+    if(e.key === 'ArrowRight' && S.idx < S.deck.length){ setIdx(S.idx + 1); render(S.idx < S.deck.length ? '#flip' : null); }
+    else if(e.key === 'ArrowLeft' && S.idx > 0){ setIdx(S.idx - 1); render('#flip'); }
+  }else if(S.view === 'quiz' && S.quiz && !S.quiz.done && S.quiz.pick === null && /^[1-4]$/.test(e.key)){
+    select(parseInt(e.key, 10) - 1);
+  }
+});
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtDate(iso){ var d = new Date(iso); return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function logText(list, title){
+  if(!list.length) return '';
+  var ok = list.filter(function(e){ return e.ok; }).length;
+  var t = '【N3文字・語彙 問題帳 ' + title + '】' + fmtDate(list[0].d) + '〜' + fmtDate(list[list.length - 1].d) + '\n' +
+    '問題数 ' + list.length + ' / 正解 ' + ok + '（' + Math.round(ok / list.length * 100) + '%）\n' +
+    '日時|No|分野|難易度|問題文|正答|選んだ答え|正誤|自信|秒\n';
+  list.forEach(function(e){
+    t += [fmtDate(e.d), e.no, e.cat, e.diff, String(e.q).replace(/\|/g, '／'), e.right, e.picked, e.ok ? '○' : '×', e.conf || '-', e.sec].join('|') + '\n';
+  });
+  return t;
+}
+function exportBox(text, label){
+  if(!text) return '';
+  return '<div class="conf"><button type="button" class="btn primary" data-act="copyexp">' + label + '</button>' +
+    '<textarea id="exptext" class="exp" readonly aria-label="コピーする記録">' + esc(text) + '</textarea>' +
+    '<p class="note">コピーできないときは、上の文字を<ruby>長押<rt>ながお</rt></ruby>しして全部<ruby>選<rt>えら</rt></ruby>び、コピーしてください。</p></div>';
+}
+function copyText(text, el){
+  function fb(){
+    if(el){ el.focus(); el.select(); }
+    var done = false; try{ done = document.execCommand('copy'); }catch(e){}
+    toast(done ? 'コピーしました。LINEやメールに貼り付けて送ってください。' : '文字を選びました。コピーしてください。');
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('コピーしました。LINEやメールに貼り付けて送ってください。'); }, fb);
+    }else fb();
+  }catch(err){ fb(); }
+}
+function copyTemplate(){
+  function fallback(){
+    var tmp = document.createElement('textarea');
+    tmp.value = TEMPLATE;
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    var copied = false;
+    try{ copied = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(tmp);
+    if(copied){ toast('コピーしました。'); return; }
+    var el = $('#tpl'); if(!el) return;
+    var r = document.createRange(); r.selectNodeContents(el);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    toast('例を選択しました。コピーしてください。');
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(TEMPLATE).then(function(){ toast('コピーしました。'); }, fallback);
+    }else fallback();
+  }catch(err){ fallback(); }
+}
+
+/* ---------- start ---------- */
+rebuildItems();
+rebuildDeck();
+render();
+})();
+</script>
+</body>
+</html>
