@@ -242,7 +242,7 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line)
 <div class="app">
   <header class="top">
     <div>
-      <h1>介護N3漢字帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月17日</p>
+      <h1>介護N3漢字帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月20日</p>
       <p class="sub" id="sub"></p>
     </div>
     <div class="mini">覚えた <b id="hk">0</b> / <span id="ht">0</span></div>
@@ -459,19 +459,31 @@ function filterBar(showOrder){
 }
 
 /* ---------- study ---------- */
+/* 最後の回答が「迷った」「勘」で正解だった語（自信なし） */
+function unsureMap(){
+  var key = {}, last = {}, out = {};
+  items.forEach(function(it){ key[it.no + '|' + it.k] = it.id; });
+  P.log.forEach(function(e){ var id = key[e.no + '|' + e.k]; if(id) last[id] = e; });
+  Object.keys(last).forEach(function(id){
+    var e = last[id];
+    if(e.ok && (e.conf === '迷った' || e.conf === '勘')) out[id] = 1;
+  });
+  return out;
+}
 function dailyReviewStats(){
-  var missN = 0, againN = 0, unlN = 0;
+  var missN = 0, unsureN = 0, againN = 0, unlN = 0, uns = unsureMap();
   items.forEach(function(it){
     if(P.miss[it.id]) missN++;
+    else if(uns[it.id]) unsureN++;
     else if(stat(it.id) === 'a') againN++;
     else if(!stat(it.id)) unlN++;
   });
-  return {miss:missN, again:againN, unl:unlN, weak:missN + againN + unlN};
+  return {miss:missN, unsure:unsureN, again:againN, unl:unlN, weak:missN + unsureN + againN + unlN};
 }
 function dailyReviewBtn(){
   var st = dailyReviewStats();
-  var sub = st.miss > 0
-    ? '間違えた ' + st.miss + '語・まだ ' + st.again + '語を優先出題'
+  var sub = (st.miss > 0 || st.unsure > 0)
+    ? '間違えた ' + st.miss + '語・自信なし ' + st.unsure + '語・まだ ' + st.again + '語を優先出題'
     : st.again > 0
       ? '「まだ」の ' + st.again + '語を優先して出題'
       : st.unl > 0
@@ -483,14 +495,15 @@ function dailyReviewBtn(){
     '<span class="qr-go">スタート</span></button>';
 }
 function buildDailyReview(){
-  var miss = [], again = [], unl = [], known = [];
+  var miss = [], unsure = [], again = [], unl = [], known = [], uns = unsureMap();
   items.forEach(function(it){
     if(P.miss[it.id]) miss.push(it);
+    else if(uns[it.id]) unsure.push(it);
     else if(stat(it.id) === 'a') again.push(it);
     else if(!stat(it.id)) unl.push(it);
     else known.push(it);
   });
-  var ordered = shuffle(miss).concat(shuffle(again), shuffle(unl), shuffle(known));
+  var ordered = shuffle(miss).concat(shuffle(unsure), shuffle(again), shuffle(unl), shuffle(known));
   var modes = ['reading', 'hyoki', 'cloze', 'meaning'];
   var qs = [];
   for(var i = 0; i < ordered.length && qs.length < QN; i++){
