@@ -119,6 +119,10 @@ select{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(
 .facts dt .dt-si{font-family:var(--f-si);font-weight:500;letter-spacing:0}
 .facts .core{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .kz2{font-family:var(--f-kanji);font-weight:600;font-size:2.5rem;line-height:1}
+.sendbox{display:grid;gap:8px;padding:14px;border-radius:14px;border:2px solid var(--accent);background:var(--accent-soft);margin-bottom:10px}
+.sendbox .si{font-family:var(--f-si);font-weight:400;color:var(--muted)}
+.sn-l{font-size:.875rem;font-weight:700}
+.sn-in{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .pager{display:flex;justify-content:space-between;gap:10px}
 .actions{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;
   padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
@@ -274,7 +278,7 @@ var SCOPELIST = [['all','すべて'],['todo','未習・まだ'],['known','覚え
 var QN = 10;
 
 /* ---------- storage ---------- */
-var P = {status:{}, miss:{}, stats:{n:0,c:0}, added:[], log:[], exp:0, set:{pos:'all', scope:'all', order:'seq', qmode:'reading', last:''}};
+var P = {status:{}, miss:{}, stats:{n:0,c:0}, added:[], log:[], exp:0, set:{pos:'all', scope:'all', order:'seq', qmode:'reading', last:'', name:''}};
 var storeOk = true;
 try{
   var raw = localStorage.getItem(KEY);
@@ -459,31 +463,19 @@ function filterBar(showOrder){
 }
 
 /* ---------- study ---------- */
-/* 最後の回答が「迷った」「勘」で正解だった語（自信なし） */
-function unsureMap(){
-  var key = {}, last = {}, out = {};
-  items.forEach(function(it){ key[it.no + '|' + it.k] = it.id; });
-  P.log.forEach(function(e){ var id = key[e.no + '|' + e.k]; if(id) last[id] = e; });
-  Object.keys(last).forEach(function(id){
-    var e = last[id];
-    if(e.ok && (e.conf === '迷った' || e.conf === '勘')) out[id] = 1;
-  });
-  return out;
-}
 function dailyReviewStats(){
-  var missN = 0, unsureN = 0, againN = 0, unlN = 0, uns = unsureMap();
+  var missN = 0, againN = 0, unlN = 0;
   items.forEach(function(it){
     if(P.miss[it.id]) missN++;
-    else if(uns[it.id]) unsureN++;
     else if(stat(it.id) === 'a') againN++;
     else if(!stat(it.id)) unlN++;
   });
-  return {miss:missN, unsure:unsureN, again:againN, unl:unlN, weak:missN + unsureN + againN + unlN};
+  return {miss:missN, again:againN, unl:unlN, weak:missN + againN + unlN};
 }
 function dailyReviewBtn(){
   var st = dailyReviewStats();
-  var sub = (st.miss > 0 || st.unsure > 0)
-    ? '間違えた ' + st.miss + '語・自信なし ' + st.unsure + '語・まだ ' + st.again + '語を優先出題'
+  var sub = st.miss > 0
+    ? '間違えた ' + st.miss + '語・まだ ' + st.again + '語を優先出題'
     : st.again > 0
       ? '「まだ」の ' + st.again + '語を優先して出題'
       : st.unl > 0
@@ -495,15 +487,14 @@ function dailyReviewBtn(){
     '<span class="qr-go">スタート</span></button>';
 }
 function buildDailyReview(){
-  var miss = [], unsure = [], again = [], unl = [], known = [], uns = unsureMap();
+  var miss = [], again = [], unl = [], known = [];
   items.forEach(function(it){
     if(P.miss[it.id]) miss.push(it);
-    else if(uns[it.id]) unsure.push(it);
     else if(stat(it.id) === 'a') again.push(it);
     else if(!stat(it.id)) unl.push(it);
     else known.push(it);
   });
-  var ordered = shuffle(miss).concat(shuffle(unsure), shuffle(again), shuffle(unl), shuffle(known));
+  var ordered = shuffle(miss).concat(shuffle(again), shuffle(unl), shuffle(known));
   var modes = ['reading', 'hyoki', 'cloze', 'meaning'];
   var qs = [];
   for(var i = 0; i < ordered.length && qs.length < QN; i++){
@@ -941,6 +932,7 @@ document.addEventListener('click', function(e){
     case 'qchoice': select(parseInt(b.dataset.i, 10)); break;
     case 'qconf': if(S.quiz && S.quiz.sel !== null) answer(S.quiz.sel, v); break;
     case 'copyexp': var ex = $('#exptext'); if(ex) copyText(ex.value, ex); break;
+    case 'sendres': sendResult(); break;
     case 'expnew': case 'expall':
       var part = act === 'expnew' ? P.log.slice(P.exp) : P.log;
       S.expText = logText(part, act === 'expnew' ? '新しい記録' : '全記録');
@@ -1004,11 +996,29 @@ function logText(list, title){
   });
   return t;
 }
+var SEND_URL = 'https://script.google.com/macros/s/AKfycbwrmYRx0wSLoqKBiU2U1M0Fl7AgpVE667vn-BnejQwNWUILJRqI1i0BBW0AwjBMP2bs/exec';
 function exportBox(text, label){
   if(!text) return '';
-  return '<div class="conf"><button type="button" class="btn primary" data-act="copyexp">' + label + '</button>' +
+  return '<div class="sendbox"><b><ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る <span class="si" lang="si">/ සතෝ මහතාට යවන්න</span></b>' +
+    '<label class="sn-l" for="sendname"><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span></label>' +
+    '<input id="sendname" class="sn-in" type="text" maxlength="40" autocomplete="name" value="' + esc(P.set.name || '') + '" placeholder="例：ドミンガ">' +
+    '<button type="button" class="btn primary" id="sendbtn" data-act="sendres">' + '<ruby>送<rt>おく</rt></ruby>る ・ <span lang="si">යවන්න</span></button>' +
+    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>だけが、<ruby>佐藤<rt>さとう</rt></ruby>さんのメールに<ruby>届<rt>とど</rt></ruby>きます。<ruby>送<rt>おく</rt></ruby>るかどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めてください。<br><span lang="si">නම සහ ප්‍රතිඵලය පමණක් සතෝ මහතාගේ ඊමේල් එකට ලැබේ. යවනවාද නැද්ද කියා ඔබම තීරණය කරන්න.</span></p></div>' +
+    '<div class="conf"><button type="button" class="btn" data-act="copyexp">' + label + '</button>' +
     '<textarea id="exptext" class="exp" readonly aria-label="コピーする記録">' + esc(text) + '</textarea>' +
     '<p class="note">コピーできないときは、上の文字を<ruby>長押<rt>ながお</rt></ruby>しして全部<ruby>選<rt>えら</rt></ruby>び、コピーしてください。</p></div>';
+}
+function sendResult(){
+  var ex = $('#exptext'), nm = $('#sendname'), btn = $('#sendbtn');
+  if(!ex || !nm || !btn || btn.disabled) return;
+  var name = nm.value.trim();
+  if(!name){ toast('名前を書いてください。 / නම ලියන්න.'); nm.focus(); return; }
+  P.set.name = name; save();
+  btn.disabled = true; btn.textContent = '送っています… / යවමින්…';
+  fetch(SEND_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({name:name, app:'介護N3漢字帳', text:ex.value})})
+  .then(function(){ btn.textContent = '送りました ✓ / යැව්වා ✓'; toast('送りました。ありがとうございます。 / යැව්වා. ස්තූතියි.'); })
+  .catch(function(){ btn.disabled = false; btn.textContent = 'もう一度送る / නැවත යවන්න'; toast('送れませんでした。インターネットを確かめてください。'); });
 }
 function copyText(text, el){
   function fb(){

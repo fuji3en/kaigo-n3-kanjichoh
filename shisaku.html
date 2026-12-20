@@ -156,6 +156,10 @@ select{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(
 .help li p{margin:0;line-height:1.9}
 .help .si{font-family:var(--f-si);font-size:.95rem;line-height:1.7;color:var(--muted)}
 .help .btn{min-height:52px}
+.sendbox{display:grid;gap:8px;padding:14px;border-radius:14px;border:2px solid var(--accent);background:var(--accent-soft);margin-bottom:10px}
+.sendbox .si{font-family:var(--f-si);font-weight:400;color:var(--muted)}
+.sn-l{font-size:.875rem;font-weight:700}
+.sn-in{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .pager{display:flex;justify-content:space-between;gap:10px}
 .actions{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;
   padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
@@ -279,7 +283,7 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line)
 <div class="app">
   <header class="top">
     <div>
-      <p style="margin:0 0 6px;padding:6px 10px;border-radius:8px;background:#FFF3C4;color:#6B4E00;font-size:.875rem;font-weight:700">新しい版のためしページです。「覚えた」の記録は、今の漢字帳と同じです。 / <span lang="si">මෙය නව අනුවාදයේ අත්හදා බැලීමේ පිටුවයි.</span></p><h1>介護N3漢字帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月17日</p>
+      <p style="margin:0 0 6px;padding:6px 10px;border-radius:8px;background:#FFF3C4;color:#6B4E00;font-size:.875rem;font-weight:700">新しい版のためしページです。「覚えた」の記録は、今の漢字帳と同じです。 / <span lang="si">මෙය නව අනුවාදයේ අත්හදා බැලීමේ පිටුවයි.</span></p><h1>介護N3漢字帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月20日</p>
       <p class="sub" id="sub"></p>
     </div>
     <div class="tools"><button type="button" class="tbtn" id="rubyBtn" data-act="ruby" aria-pressed="true">ルビ あり</button><button type="button" class="tbtn" data-act="help" aria-label="使い方">？使い方</button></div>
@@ -316,7 +320,7 @@ var SCOPELIST = [['all','すべて'],['todo','未習・まだ'],['known','覚え
 var QN = 10;
 
 /* ---------- storage ---------- */
-var P = {status:{}, miss:{}, stats:{n:0,c:0}, added:[], log:[], exp:0, set:{pos:'all', scope:'all', order:'seq', qmode:'reading', last:'', ruby:'on', help:''}};
+var P = {status:{}, miss:{}, stats:{n:0,c:0}, added:[], log:[], exp:0, set:{pos:'all', scope:'all', order:'seq', qmode:'reading', last:'', ruby:'on', help:'', name:''}};
 var storeOk = true;
 try{
   var raw = localStorage.getItem(KEY);
@@ -1134,6 +1138,7 @@ document.addEventListener('click', function(e){
     case 'qchoice': select(parseInt(b.dataset.i, 10)); break;
     case 'qconf': if(S.quiz && S.quiz.sel !== null) answer(S.quiz.sel, v); break;
     case 'copyexp': var ex = $('#exptext'); if(ex) copyText(ex.value, ex); break;
+    case 'sendres': sendResult(); break;
     case 'expnew': case 'expall':
       var part = act === 'expnew' ? P.log.slice(P.exp) : P.log;
       S.expText = logText(part, act === 'expnew' ? '新しい記録' : '全記録');
@@ -1197,11 +1202,29 @@ function logText(list, title){
   });
   return t;
 }
+var SEND_URL = 'https://script.google.com/macros/s/AKfycbwrmYRx0wSLoqKBiU2U1M0Fl7AgpVE667vn-BnejQwNWUILJRqI1i0BBW0AwjBMP2bs/exec';
 function exportBox(text, label){
   if(!text) return '';
-  return '<div class="conf"><button type="button" class="btn primary" data-act="copyexp">' + label + '</button>' +
+  return '<div class="sendbox"><b><ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る <span class="si" lang="si">/ සතෝ මහතාට යවන්න</span></b>' +
+    '<label class="sn-l" for="sendname"><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span></label>' +
+    '<input id="sendname" class="sn-in" type="text" maxlength="40" autocomplete="name" value="' + esc(P.set.name || '') + '" placeholder="例：ドミンガ">' +
+    '<button type="button" class="btn primary" id="sendbtn" data-act="sendres">' + '<ruby>送<rt>おく</rt></ruby>る ・ <span lang="si">යවන්න</span></button>' +
+    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>だけが、<ruby>佐藤<rt>さとう</rt></ruby>さんのメールに<ruby>届<rt>とど</rt></ruby>きます。<ruby>送<rt>おく</rt></ruby>るかどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めてください。<br><span lang="si">නම සහ ප්‍රතිඵලය පමණක් සතෝ මහතාගේ ඊමේල් එකට ලැබේ. යවනවාද නැද්ද කියා ඔබම තීරණය කරන්න.</span></p></div>' +
+    '<div class="conf"><button type="button" class="btn" data-act="copyexp">' + label + '</button>' +
     '<textarea id="exptext" class="exp" readonly aria-label="コピーする記録">' + esc(text) + '</textarea>' +
     '<p class="note">コピーできないときは、上の文字を<ruby>長押<rt>ながお</rt></ruby>しして全部<ruby>選<rt>えら</rt></ruby>び、コピーしてください。</p></div>';
+}
+function sendResult(){
+  var ex = $('#exptext'), nm = $('#sendname'), btn = $('#sendbtn');
+  if(!ex || !nm || !btn || btn.disabled) return;
+  var name = nm.value.trim();
+  if(!name){ toast('名前を書いてください。 / නම ලියන්න.'); nm.focus(); return; }
+  P.set.name = name; save();
+  btn.disabled = true; btn.textContent = '送っています… / යවමින්…';
+  fetch(SEND_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({name:name, app:'介護N3漢字帳', text:ex.value})})
+  .then(function(){ btn.textContent = '送りました ✓ / යැව්වා ✓'; toast('送りました。ありがとうございます。 / යැව්වා. ස්තූතියි.'); })
+  .catch(function(){ btn.disabled = false; btn.textContent = 'もう一度送る / නැවත යවන්න'; toast('送れませんでした。インターネットを確かめてください。'); });
 }
 function copyText(text, el){
   function fb(){
