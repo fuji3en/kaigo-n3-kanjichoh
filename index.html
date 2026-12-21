@@ -144,7 +144,10 @@ select{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(
 .bs-mini{display:flex;align-items:center;gap:8px;font-size:.875rem}
 .bs-mini .r{font-family:var(--f-kanji);font-size:1.375rem;color:var(--accent);min-width:28px;text-align:center}
 .noruby ruby.fr rt{display:none}
-.tools{display:flex;gap:6px;align-items:center}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tbtn.helpbtn{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.3;padding:6px 14px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.helpbtn span{font-family:var(--f-si);font-size:.9375rem}
+.helpbtn small{font-size:.75rem;font-weight:700;opacity:.9}
 .tbtn{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.875rem;font-weight:700;cursor:pointer}
 .tbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .help-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
@@ -359,7 +362,7 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line)
       <h1>介護N3 学習帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月21日</p>
       <p class="sub" id="sub"></p>
     </div>
-    <div class="tools"><button type="button" class="tbtn" id="rubyBtn" data-act="ruby" aria-pressed="true">ルビ あり</button><button type="button" class="tbtn" data-act="help" aria-label="使い方">？使い方</button></div>
+    <div class="tools"><button type="button" class="tbtn helpbtn" data-act="help" aria-label="使い方"><span lang="si">❓ භාවිතා කරන ආකාරය</span><small>使い方</small></button><button type="button" class="tbtn" id="rubyBtn" data-act="ruby" aria-pressed="true">ルビ あり</button></div>
     <div class="mini">覚えた <b id="hk">0</b> / <span id="ht">0</span></div>
   </header>
   <div class="thin" role="presentation"><i id="hbar" style="width:0%"></i></div>
