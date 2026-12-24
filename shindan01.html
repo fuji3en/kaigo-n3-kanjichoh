@@ -95,13 +95,43 @@ td.r,th.r{text-align:right}
 .btn.big{min-height:56px;font-size:1.0625rem}
 ruby rt{font-size:.55em;font-weight:500;color:var(--muted)}
 .btn ruby rt,.tag ruby rt{color:inherit;opacity:.85}
+.ms{border:1.5px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;background:var(--surface)}
+.ms.un{border-left-color:var(--warn)}
+.ms>summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;gap:6px}
+.ms>summary::-webkit-details-marker{display:none}
+.ms .m-h{display:flex;justify-content:space-between;gap:8px;font-size:.8125rem;font-weight:700;color:var(--muted)}
+.ms .m-q{font-size:1.0313rem;line-height:2;white-space:pre-line}
+.m-a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:4px 10px;border-radius:10px;line-height:2}
+.m-a small{font-size:.75rem;font-weight:700;line-height:1.5}
+.m-a small .si{display:block;font-weight:400}
+.m-a.ng{background:var(--bad-soft)}
+.m-a.ok{background:var(--ok-soft)}
+.ms .m-o{font-size:.8125rem;color:var(--accent);font-weight:700}
+.ms[open] .m-o{display:none}
+.ms .body{padding:0 12px 12px;display:grid;gap:6px;font-size:.9375rem}
+.si{font-family:var(--f-si)}
+.h2 .si{font-size:.8125rem;font-weight:400;color:var(--muted)}
+.ms .body .si{color:var(--muted)}
+#view{display:grid;gap:14px;min-width:0}
+.fold{border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--surface)}
+.fold>summary{min-height:48px;padding:8px 0;cursor:pointer;font-size:.9375rem;color:var(--muted);line-height:1.9}
+.fold>summary small{display:block;font-size:.8125rem}
+.fold>.in{display:grid;gap:12px;padding:4px 0 14px}
+.fold .h2{font-size:1rem}
+.okl{list-style:none;margin:0;padding:0}
+.okl li{padding:6px 0;border-bottom:1px solid var(--line);font-size:.9375rem;line-height:1.9}
+.okl li:last-child{border-bottom:0}
+.sn-edit{display:grid;gap:6px}
+.sn-edit[hidden],.sn-done[hidden]{display:none}
+.sn-done{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.sn-done .btn{min-height:44px;padding:0 10px;font-size:.8125rem}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:.9375rem;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top"><h1>JLPT N3 <ruby>診断<rt>しんだん</rt></ruby>テスト 第1回</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月17日</p><p class="sub"><ruby>言語知識<rt>げんごちしき</rt></ruby>（文字・<ruby>語彙<rt>ごい</rt></ruby> 35問／<ruby>文法<rt>ぶんぽう</rt></ruby> 23問）</p></header>
+  <header class="top"><h1>JLPT N3 <ruby>診断<rt>しんだん</rt></ruby>テスト 第1回</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月24日</p><p class="sub"><ruby>言語知識<rt>げんごちしき</rt></ruby>（文字・<ruby>語彙<rt>ごい</rt></ruby> 35問／<ruby>文法<rt>ぶんぽう</rt></ruby> 23問）</p></header>
   <main id="view" tabindex="-1"></main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -153,6 +183,13 @@ try{
   var raw = localStorage.getItem(KEY);
   if(raw){ var o = JSON.parse(raw); if(o && o.perm && o.perm.length === QS.length) T = o; }
 }catch(e){}
+/* 名前：学習帳で入れた名前が同じスマホに残っていれば、それを使う（読むだけ） */
+function savedName(){
+  try{ var n = localStorage.getItem('n3-shindan-name'); if(n) return n; }catch(e){}
+  try{ var o = JSON.parse(localStorage.getItem('kanjicho-n3-v1') || '{}'); return (o.set && typeof o.set.name === 'string') ? o.set.name : ''; }catch(e){ return ''; }
+}
+function keepName(n){ try{ if(n) localStorage.setItem('n3-shindan-name', n); }catch(e){} }
+if(!T.name) T.name = savedName();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(T)); }catch(e){} }
 var V = {sel:null, t0:Date.now(), confirm:false};
 
@@ -283,70 +320,94 @@ function result(){
   return rows;
 }
 function count(list, f){ return list.filter(f).length; }
+function ansRow(ok, html){
+  return '<div class="m-a ' + (ok ? 'ok' : 'ng') + '"><small>' + (ok ? '⭕ <ruby>正<rt>ただ</rt></ruby>しい<ruby>答<rt>こた</rt></ruby>え<span class="si" lang="si">නිවැරදි පිළිතුර</span>' : '❌ あなたの<ruby>答<rt>こた</rt></ruby>え<span class="si" lang="si">ඔබේ පිළිතුර</span>') + '</small><b>' + html + '</b></div>';
+}
+function qText(q){
+  if(q.b) return F('{文章|ぶんしょう}の（' + '１２３４５'.charAt(q.b - 1) + '）に入ることば');
+  if(q.w) return rb('「' + q.w + '」の{使|つか}い{方|かた}');
+  return rb(q.s).replace(/【([^】]*)】/g, '<span class="hl">【$1】</span>').replace(/★/g, '<span class="star">★</span>');
+}
+function missCard(r){
+  var q = r.q, a = T.ans[q.no - 1] || {};
+  return '<details class="ms' + (r.ok ? ' un' : '') + '"><summary><div class="m-h"><span>' + q.no + '. ' + ar(q.skill) + '</span><span>' + (r.ok ? '🤔 <ruby>正解<rt>せいかい</rt></ruby>（' + F(CONFR[r.conf] || '') + '）' : '❌ まちがい') + '</span></div>' +
+    '<div class="m-q">' + qText(q) + '</div>' + (r.ok ? '' : ansRow(false, a.oi == null ? '（なし）' : rb(q.c[a.oi]))) + ansRow(true, rb(q.c[q.a])) +
+    '<span class="m-o">▼ <ruby>解説<rt>かいせつ</rt></ruby>を<ruby>見<rt>み</rt></ruby>る <span class="si" lang="si">/ පැහැදිලි කිරීම</span></span></summary><div class="body">' +
+    (q.b ? passageHtml(q.b) : '') + (r.trap ? '<p>ひっかけ：' + ar(r.trap) + '</p>' : '') + '<p>' + ar(q.exp) + '</p>' + (q.si ? '<p class="si" lang="si">' + esc(q.si) + '</p>' : '') + '</div></details>';
+}
 function viewResult(){
   var rows = result();
   var total = count(rows, function(r){ return r.ok; });
   var h = '<section class="card"><h2 class="h2"><ruby>結果<rt>けっか</rt></ruby>' + (T.name ? '（' + esc(T.name) + 'さん）' : '') + '</h2>' +
-    '<p class="score">' + total + '<small> / ' + QS.length + '</small></p>' +
-    '<p class="note" style="text-align:center">これは<ruby>正解<rt>せいかい</rt></ruby>の数です。<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>点数<rt>てんすう</rt></ruby>とは、<ruby>計算<rt>けいさん</rt></ruby>のしかたが<ruby>違<rt>ちが</rt></ruby>います。</p><table><thead><tr><th><ruby>分野<rt>ぶんや</rt></ruby></th><th class="r"><ruby>正解<rt>せいかい</rt></ruby></th><th class="r">時間</th></tr></thead><tbody>';
+    '<p class="score">' + total + '<small> / ' + QS.length + '</small></p><table><tbody>';
   ['moji', 'bunpo'].forEach(function(s){
     var rs = rows.filter(function(r){ return r.q.sec === s; });
     h += '<tr><td>' + F(SECR[s]) + '</td><td class="r">' + count(rs, function(r){ return r.ok; }) + ' / ' + rs.length + '</td><td class="r">' + fmtDur(T.secTime[s]) + '</td></tr>';
   });
-  h += '</tbody></table></section>';
-  var wn = wrongList().length;
-  if(wn){
-    var R = T.rv;
-    h += '<section class="card"><h2 class="h2"><ruby>間違<rt>まちが</rt></ruby>えた問題をもう一度</h2>' +
-      '<p class="lead"><ruby>間違<rt>まちが</rt></ruby>えた ' + wn + '問を、もう一度<ruby>解<rt>と</rt></ruby>きます。こんどは1問ごとに<ruby>正解<rt>せいかい</rt></ruby>と<ruby>解説<rt>かいせつ</rt></ruby>が出ます。全部<ruby>正解<rt>せいかい</rt></ruby>するまでくり<ruby>返<rt>かえ</rt></ruby>します。</p>' +
-      (R && R.done ? '<p>やり<ruby>直<rt>なお</rt></ruby>し<ruby>完了<rt>かんりょう</rt></ruby>（' + R.rounds + '回で全部<ruby>正解<rt>せいかい</rt></ruby>）。もう一度やってもいいです。</p>' : '') +
-      '<button type="button" class="btn primary big" data-act="rv-start"><ruby>間違<rt>まちが</rt></ruby>えた問題をもう一度<ruby>解<rt>と</rt></ruby>く（' + wn + '問）</button>' +
-      '<p class="note">やり<ruby>直<rt>なお</rt></ruby>しは、<ruby>診断<rt>しんだん</rt></ruby>テストの<ruby>点数<rt>てんすう</rt></ruby>には入りません。</p></section>';
-  }
+  h += '</tbody></table><p class="note">これは<ruby>正解<rt>せいかい</rt></ruby>の数です。<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>点数<rt>てんすう</rt></ruby>とは、<ruby>計算<rt>けいさん</rt></ruby>のしかたが<ruby>違<rt>ちが</rt></ruby>います。</p></section>';
 
-  h += '<section class="card"><h2 class="h2">問題ごと</h2><table><thead><tr><th>問題</th><th><ruby>内容<rt>ないよう</rt></ruby></th><th class="r"><ruby>正解<rt>せいかい</rt></ruby></th></tr></thead><tbody>';
+  var bad = rows.filter(function(r){ return !r.ok; }), un = rows.filter(function(r){ return r.ok && r.conf !== 'あり'; }), good = rows.filter(function(r){ return r.ok && r.conf === 'あり'; });
+  if(bad.length){
+    h += '<section class="card"><h2 class="h2">まちがえた<ruby>問題<rt>もんだい</rt></ruby>（' + bad.length + '<ruby>問<rt>もん</rt></ruby>） <span class="si" lang="si">/ වැරදුණු ප්\u200dරශ්න</span></h2>' + bad.map(missCard).join('') + '</section>';
+    var R = T.rv, wn = bad.length;
+    h += '<section class="card">' + (R && R.done ? '<p>やり<ruby>直<rt>なお</rt></ruby>し<ruby>完了<rt>かんりょう</rt></ruby>（' + R.rounds + '回で全部<ruby>正解<rt>せいかい</rt></ruby>）。もう一度やってもいいです。</p>' : '') +
+      '<button type="button" class="btn primary big" data-act="rv-start">まちがえた<ruby>問題<rt>もんだい</rt></ruby>だけ もう一度</button>' +
+      '<p class="note">1問ごとに<ruby>正解<rt>せいかい</rt></ruby>と<ruby>解説<rt>かいせつ</rt></ruby>が出ます。<ruby>診断<rt>しんだん</rt></ruby>テストの<ruby>点数<rt>てんすう</rt></ruby>には入りません。</p></section>';
+  }
+  if(un.length) h += '<details class="fold"><summary>🤔 <ruby>迷<rt>まよ</rt></ruby>った・<ruby>勘<rt>かん</rt></ruby>で<ruby>正解<rt>せいかい</rt></ruby>した<ruby>問題<rt>もんだい</rt></ruby>（' + un.length + '問）</summary><div class="in">' + un.map(missCard).join('') + '</div></details>';
+  if(good.length) h += '<details class="fold"><summary>⭕ <ruby>正解<rt>せいかい</rt></ruby>した<ruby>問題<rt>もんだい</rt></ruby>（' + good.length + '問） <span class="si" lang="si">/ නිවැරදි ප්\u200dරශ්න</span></summary><div class="in"><ul class="okl">' + good.map(function(r){ return '<li>' + r.q.no + '. ' + qText(r.q) + '　<b>' + rb(r.q.c[r.q.a]) + '</b></li>'; }).join('') + '</ul></div></details>';
+
+  /* くわしい分析（たたんでおく） */
+  h += '<details class="fold"><summary>📊 くわしい<ruby>分析<rt>ぶんせき</rt></ruby></summary><div class="in"><h3 class="h2">問題ごと</h3><table><tbody>';
   var groups = [];
   rows.forEach(function(r){ var key = r.q.sec + r.q.m; if(groups.indexOf(key) < 0) groups.push(key); });
   groups.forEach(function(g){
     var rs = rows.filter(function(r){ return r.q.sec + r.q.m === g; });
     h += '<tr><td>' + F(SECR[rs[0].q.sec]) + ' 問題' + rs[0].q.m + '</td><td>' + ar(rs[0].q.skill) + '</td><td class="r">' + count(rs, function(r){ return r.ok; }) + ' / ' + rs.length + '</td></tr>';
   });
-  h += '</tbody></table></section>';
-
+  h += '</tbody></table>';
   var c1 = count(rows, function(r){ return r.conf === 'あり' && !r.ok; });
   var c2 = count(rows, function(r){ return r.conf === '勘' && r.ok; });
   var c3 = count(rows, function(r){ return r.conf === '迷った'; });
-  h += '<section class="card"><h2 class="h2"><ruby>自信<rt>じしん</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby></h2><table><tbody>' +
+  h += '<h3 class="h2"><ruby>自信<rt>じしん</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby></h3><table><tbody>' +
     '<tr><td><ruby>自信<rt>じしん</rt></ruby>ありで、まちがえた（思いこみ）</td><td class="r">' + c1 + '問</td></tr>' +
     '<tr><td><ruby>勘<rt>かん</rt></ruby>で、当たった（まだ<ruby>身<rt>み</rt></ruby>についていない）</td><td class="r">' + c2 + '問</td></tr>' +
-    '<tr><td><ruby>迷<rt>まよ</rt></ruby>った</td><td class="r">' + c3 + '問</td></tr></tbody></table></section>';
-
+    '<tr><td><ruby>迷<rt>まよ</rt></ruby>った</td><td class="r">' + c3 + '問</td></tr></tbody></table>';
   var traps = {};
   rows.forEach(function(r){ if(r.trap) traps[r.trap] = (traps[r.trap] || 0) + 1; });
   var tk = Object.keys(traps).sort(function(a, b){ return traps[b] - traps[a]; });
   if(tk.length){
-    h += '<section class="card"><h2 class="h2">ひっかかったポイント</h2><table><tbody>';
+    h += '<h3 class="h2">ひっかかったポイント</h3><table><tbody>';
     tk.forEach(function(k){ h += '<tr><td>' + ar(k) + '</td><td class="r">' + traps[k] + '回</td></tr>'; });
-    h += '</tbody></table></section>';
+    h += '</tbody></table>';
   }
-
-  h += '<section class="card"><h2 class="h2">先生に送る</h2><p class="lead">下のボタンで<ruby>結果<rt>けっか</rt></ruby>をコピーして、LINEやメールで送ってください。</p>' +
-    '<button type="button" class="btn primary" data-act="copy"><ruby>結果<rt>けっか</rt></ruby>をコピー</button>' +
-    '<textarea id="exptext" class="exp" readonly aria-label="コピーする結果">' + esc(exportText(rows)) + '</textarea>' +
-    '<p class="note">コピーできないときは、上の文字を<ruby>長押<rt>ながお</rt></ruby>しして全部<ruby>選<rt>えら</rt></ruby>び、コピーしてください。</p></section>';
-
-  h += '<section class="card"><h2 class="h2">答えと<ruby>解説<rt>かいせつ</rt></ruby></h2><p class="lead">問題を<ruby>押<rt>お</rt></ruby>すと、<ruby>解説<rt>かいせつ</rt></ruby>が<ruby>開<rt>ひら</rt></ruby>きます。</p>';
-  rows.forEach(function(r){
-    var q = r.q;
-    var qtext = q.b ? '{文章|ぶんしょう}（' + q.b + '）' : q.w ? '「' + q.w + '」の{使|つか}い{方|かた}' : q.s.replace(/\n/g, ' ');
-    h += '<details class="rv"><summary><span class="mk ' + (r.ok ? 'o">○' : 'x">×') + '</span><span class="qs">' + q.no + '. ' + rb(qtext) + '</span></summary><div class="body">' +
-      '<p>あなたの答え：' + esc(r.pick || '（なし）') + (r.conf ? '（' + F(CONFR[r.conf] || r.conf) + '）' : '') + '</p>' +
-      (r.ok ? '' : '<p><b>' + F('{正|ただ}しい答え') + '：' + rb(q.c[q.a]) + '</b></p>') +
-      (r.trap ? '<p>ひっかけ：' + ar(r.trap) + '</p>' : '') +
-      '<p>' + ar(q.exp) + '</p>' + (q.si ? '<p class="si" lang="si">' + esc(q.si) + '</p>' : '') + '</div></details>';
-  });
-  h += '</section><section class="card"><div class="row"><button type="button" class="btn ghost" data-act="restart"><ruby>最初<rt>さいしょ</rt></ruby>からやり<ruby>直<rt>なお</rt></ruby>す</button></div>' + confirmBox() + '</section>';
-  return h;
+  h += '</div></details>';
+  h += '<div class="row"><button type="button" class="btn ghost" data-act="restart"><ruby>最初<rt>さいしょ</rt></ruby>からやり<ruby>直<rt>なお</rt></ruby>す</button></div>' + confirmBox();
+  return h + sendBox(rows);
+}
+var SEND_URL = 'https://script.google.com/macros/s/AKfycbwrmYRx0wSLoqKBiU2U1M0Fl7AgpVE667vn-BnejQwNWUILJRqI1i0BBW0AwjBMP2bs/exec';
+var SAPP = '介護N3（診断テスト 第1回）';
+function sendBox(rows){
+  var nm = T.name || savedName(), has = !!nm;
+  return '<details class="fold" id="sendfold"' + (V.sendOpen ? ' open' : '') + '><summary><ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る <span class="si" lang="si">/ සතෝ මහතාට යවන්න</span><small>' +
+    (T.sent ? '✓ <ruby>送<rt>おく</rt></ruby>りました（' + fmtDate(T.sent) + '） <span class="si" lang="si">/ යැව්වා</span>' : 'テストのあと、1<ruby>回<rt>かい</rt></ruby>だけで<ruby>十分<rt>じゅうぶん</rt></ruby>です <span class="si" lang="si">/ පරීක්ෂණයෙන් පසු එක වරක් ප්\u200dරමාණවත්</span>') + '</small></summary><div class="in">' +
+    (has ? '<div class="sn-done"><span><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span>： <b>' + esc(nm) + '</b></span><button type="button" class="btn ghost" data-act="name-edit"><ruby>変<rt>か</rt></ruby>える / <span class="si" lang="si">වෙනස් කරන්න</span></button></div>' : '') +
+    '<div class="sn-edit"' + (has ? ' hidden' : '') + '><label class="fl" for="sendname"><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span></label><input type="text" id="sendname" maxlength="40" autocomplete="name" value="' + esc(nm) + '" placeholder="例：ハラシ"></div>' +
+    '<button type="button" class="btn primary big" id="sendbtn" data-act="send"><ruby>送<rt>おく</rt></ruby>る ・ <span class="si" lang="si">යවන්න</span></button>' +
+    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>だけが<ruby>届<rt>とど</rt></ruby>きます。<ruby>送<rt>おく</rt></ruby>るかどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めてください。<br><span class="si" lang="si">නම සහ ප්\u200dරතිඵලය පමණක් ලැබේ. යවනවාද නැද්ද කියා ඔබම තීරණය කරන්න.</span></p>' +
+    '<details><summary class="note"><ruby>送<rt>おく</rt></ruby>れないとき（コピーしてWhatsAppに<ruby>貼<rt>は</rt></ruby>る） <span class="si" lang="si">/ යැවිය නොහැකි නම්</span></summary><div class="in" style="display:grid;gap:10px;padding-top:8px">' +
+    '<button type="button" class="btn" data-act="copy"><ruby>結果<rt>けっか</rt></ruby>をコピー</button><textarea id="exptext" class="exp" readonly aria-label="コピーする結果">' + esc(exportText(rows)) + '</textarea>' +
+    '<p class="note">コピーできないときは、上の文字を<ruby>長押<rt>ながお</rt></ruby>しして全部<ruby>選<rt>えら</rt></ruby>び、コピーしてください。</p></div></details></div></details>';
+}
+function sendResult(){
+  var nm = $('#sendname'), b = $('#sendbtn'); if(!nm || !b || b.disabled) return;
+  var name = nm.value.trim();
+  if(!name){ toast('名前を書いてください。 / නම ලියන්න.'); nm.focus(); return; }
+  T.name = name; keepName(name); save();
+  b.disabled = true; b.textContent = '送っています… / යවමින්…';
+  fetch(SEND_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({name:name, app:SAPP, text:exportText(result())})})
+  .then(function(){ T.sent = Date.now(); save(); b.textContent = '送りました ✓ / යැව්වා ✓'; toast('送りました。ありがとうございます。 / යැව්වා. ස්තූතියි.'); })
+  .catch(function(){ b.disabled = false; b.textContent = 'もう一度送る / නැවත යවන්න'; toast('送れませんでした。インターネットを確かめてください。'); });
 }
 function exportText(rows){
   var total = count(rows, function(r){ return r.ok; });
@@ -374,11 +435,11 @@ function copyText(text, el){
   function fb(){
     if(el){ el.focus(); el.select(); }
     var done = false; try{ done = document.execCommand('copy'); }catch(e){}
-    toast(done ? 'コピーしました。LINEやメールに貼り付けて送ってください。' : '文字を選びました。コピーしてください。');
+    toast(done ? 'コピーしました。WhatsAppに貼り付けて送ってください。' : '文字を選びました。コピーしてください。');
   }
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ toast('コピーしました。LINEやメールに貼り付けて送ってください。'); }, fb);
+      navigator.clipboard.writeText(text).then(function(){ toast('コピーしました。WhatsAppに貼り付けて送ってください。'); }, fb);
     }else fb();
   }catch(e){ fb(); }
 }
@@ -409,7 +470,7 @@ document.addEventListener('click', function(e){
   var act = b.dataset.act;
   switch(act){
     case 'begin':
-      var nm = $('#nm'); T.name = nm ? nm.value.trim() : T.name;
+      var nm = $('#nm'); T.name = nm ? nm.value.trim() : T.name; keepName(T.name);
       if(T.phase === 'start'){ T.phase = 'test'; T.started = Date.now(); }
       else if(T.phase !== 'test'){ T.phase = 'test'; }
       save(); V.t0 = Date.now(); V.sel = null; render(); window.scrollTo(0, 0); break;
@@ -432,10 +493,12 @@ document.addEventListener('click', function(e){
       T.rv.queue = shuffle(T.rv.next); T.rv.next = []; T.rv.i = 0; T.rv.pick = null; T.rv.rounds++; T.rv.perm = shuffle([0, 1, 2, 3]);
       save(); render(); window.scrollTo(0, 0); break;
     case 'rv-exit': T.phase = 'done'; save(); render(); window.scrollTo(0, 0); break;
+    case 'send': sendResult(); break;
+    case 'name-edit': var sd = b.closest('.sn-done'); sd.hidden = true; sd.nextElementSibling.hidden = false; $('#sendname').focus(); break;
     case 'copy': var ex = $('#exptext'); if(ex) copyText(ex.value, ex); break;
     case 'restart': V.confirm = true; render(); break;
     case 'cancel': V.confirm = false; render(); break;
-    case 'restart-yes': T = fresh(); V.confirm = false; V.sel = null; save(); render(); window.scrollTo(0, 0); break;
+    case 'restart-yes': T = fresh(); T.name = savedName(); V.confirm = false; V.sel = null; save(); render(); window.scrollTo(0, 0); break;
   }
 });
 // resumed mid-test: show start screen with resume button
